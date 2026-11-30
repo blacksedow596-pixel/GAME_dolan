@@ -8,6 +8,7 @@ import { createBottomNav } from './components/BottomNav.js';
 import { createNotificationSheet } from './components/NotificationSheet.js';
 import { createPlaceholderPage } from './components/PlaceholderPage.js';
 import { createArenaPage } from './pages/ArenaPage.js';
+import { createQuizPage } from './pages/QuizPage.js';
 
 const BOTTOM_NAV_ROUTES = new Set(['beranda', 'laporan', 'pengaturan', 'profil']);
 
@@ -29,6 +30,7 @@ function initApp() {
   let activeHome = null;
   let activeBottomNav = null;
   let activeSheet = null;
+  let activeInteractivePage = null;
   let mainContainer = null;
 
   const getUnreadCount = () =>
@@ -84,6 +86,8 @@ function initApp() {
 
   const renderCurrentRoute = () => {
     if (!mainContainer) return;
+    activeInteractivePage?.destroy?.();
+    activeInteractivePage = null;
     mainContainer.innerHTML = '';
     activeHome = null;
 
@@ -92,8 +96,17 @@ function initApp() {
       activeBottomNav?.element.remove();
       const arena = createArenaPage({
         onBack: () => navigateTo('beranda'),
+        onStartQuiz: () => navigateTo('latihan'),
       });
+      activeInteractivePage = arena;
       mainContainer.appendChild(arena.element);
+    } else if (state.route === 'latihan') {
+      mainContainer.className = 'app-content quiz-app-content';
+      activeBottomNav?.element.remove();
+      activeInteractivePage = createQuizPage({
+        onBack: () => navigateTo('beranda'),
+      });
+      mainContainer.appendChild(activeInteractivePage.element);
     } else if (state.route === 'beranda') {
       mainContainer.className = 'app-content';
       if (activeBottomNav) shellEl.appendChild(activeBottomNav.element);

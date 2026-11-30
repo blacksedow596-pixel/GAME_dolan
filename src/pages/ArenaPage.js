@@ -1,6 +1,6 @@
 import { DolanLogoSvg, getUiIcon } from '../components/Icons.js';
 
-export function createArenaPage({ onBack } = {}) {
+export function createArenaPage({ onBack, onStartQuiz } = {}) {
   const page = document.createElement('section');
   page.className = 'arena-page page-enter';
   page.setAttribute('aria-label', 'Masuk Arena Permainan');
@@ -108,6 +108,7 @@ export function createArenaPage({ onBack } = {}) {
   const modal = page.querySelector('.arena-camera-modal');
   let stream = null;
   let scanTimer = null;
+  let joinTimer = null;
 
   const showError = (message) => {
     error.textContent = message;
@@ -145,6 +146,8 @@ export function createArenaPage({ onBack } = {}) {
       error.className = 'arena-error is-success';
       submitBtn.classList.add('is-success');
       window.setTimeout(() => submitBtn.classList.remove('is-success'), 650);
+      if (joinTimer) window.clearTimeout(joinTimer);
+      joinTimer = window.setTimeout(() => onStartQuiz?.({ playerName }), 450);
     }
   });
 
@@ -206,7 +209,13 @@ export function createArenaPage({ onBack } = {}) {
     if (action === 'close-camera') closeCamera();
   });
 
-  return { element: page };
+  return {
+    element: page,
+    destroy() {
+      if (joinTimer) window.clearTimeout(joinTimer);
+      closeCamera();
+    },
+  };
 }
 
 function loginIcon() {
