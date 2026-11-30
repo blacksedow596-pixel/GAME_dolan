@@ -7,55 +7,65 @@ const QUESTIONS = [
     prompt: 'Berikut ini adalah kota yang ada di Jepang, kecuali ...',
     choices: ['Tokyo', 'Osaka', 'Kyoto', 'Seoul'],
     answer: 3,
+    explanation: 'Tokyo, Osaka, dan Kyoto berada di Jepang. Seoul adalah ibu kota Korea Selatan, jadi itulah kota yang bukan berada di Jepang.',
   },
   {
     prompt: 'Pulau terbesar di Indonesia adalah ...',
     choices: ['Jawa', 'Bali', 'Kalimantan', 'Madura'],
     answer: 2,
+    explanation: 'Kalimantan merupakan pulau terbesar di Indonesia berdasarkan luas wilayah. Jawa, Bali, dan Madura memiliki luas yang lebih kecil.',
   },
   {
     prompt: 'Hasil dari 12 × 8 adalah ...',
     choices: ['86', '92', '96', '108'],
     answer: 2,
+    explanation: 'Pisahkan 12 menjadi 10 + 2. Maka 12 × 8 = (10 × 8) + (2 × 8) = 80 + 16 = 96.',
   },
   {
     prompt: 'Bunyi sila ketiga Pancasila adalah ...',
     choices: ['Keadilan Sosial', 'Persatuan Indonesia', 'Ketuhanan Yang Maha Esa', 'Kemanusiaan yang Adil dan Beradab'],
     answer: 1,
+    explanation: 'Sila ketiga Pancasila berbunyi “Persatuan Indonesia”, yang menegaskan pentingnya menjaga persatuan bangsa.',
   },
   {
     prompt: 'Planet yang dikenal sebagai Planet Merah adalah ...',
     choices: ['Venus', 'Jupiter', 'Mars', 'Saturnus'],
     answer: 2,
+    explanation: 'Mars dikenal sebagai Planet Merah karena permukaannya kaya akan oksida besi yang tampak kemerahan.',
   },
   {
     prompt: 'Hewan mamalia yang dapat terbang adalah ...',
     choices: ['Elang', 'Kelelawar', 'Kupu-kupu', 'Ayam'],
     answer: 1,
+    explanation: 'Kelelawar adalah mamalia: ia melahirkan dan menyusui anaknya. Elang dan ayam adalah burung, sedangkan kupu-kupu adalah serangga.',
   },
   {
     prompt: 'Rumus luas persegi adalah ...',
     choices: ['Sisi × sisi', '2 × (panjang + lebar)', 'Panjang × lebar', 'Sisi + sisi'],
     answer: 0,
+    explanation: 'Persegi memiliki panjang dan lebar yang sama, yaitu sisi. Luasnya adalah sisi × sisi.',
   },
   {
     prompt: 'Bahasa persatuan bangsa Indonesia adalah ...',
     choices: ['Bahasa Jawa', 'Bahasa Melayu', 'Bahasa Indonesia', 'Bahasa Sunda'],
     answer: 2,
+    explanation: 'Bahasa Indonesia ditetapkan sebagai bahasa persatuan melalui Sumpah Pemuda pada 28 Oktober 1928.',
   },
   {
     prompt: 'Proses tumbuhan membuat makanan dengan bantuan cahaya disebut ...',
     choices: ['Fotosintesis', 'Evaporasi', 'Kondensasi', 'Adaptasi'],
     answer: 0,
+    explanation: 'Dalam fotosintesis, tumbuhan menggunakan energi cahaya untuk mengolah air dan karbon dioksida menjadi makanan.',
   },
   {
     prompt: 'Jika hari ini hari Senin, 3 hari kemudian adalah hari ...',
     choices: ['Selasa', 'Rabu', 'Kamis', 'Jumat'],
     answer: 2,
+    explanation: 'Hitung tiga hari setelah Senin: Selasa (1), Rabu (2), lalu Kamis (3).',
   },
 ];
 
-export function createQuizPage({ onBack } = {}) {
+export function createQuizPage({ onBack, onShowResult, initialScore = 0 } = {}) {
   const page = document.createElement('section');
   page.className = 'quiz-page page-enter';
   page.setAttribute('aria-label', 'Kuis DOLAN');
@@ -141,7 +151,7 @@ export function createQuizPage({ onBack } = {}) {
   const statisticsModal = page.querySelector('.quiz-modal');
   let questionIndex = 0;
   let selectedAnswer = null;
-  let score = 0;
+  let score = initialScore;
   let correctCount = 0;
   let remainingSeconds = QUESTION_SECONDS;
   let questionStartedAt = 0;
@@ -179,23 +189,20 @@ export function createQuizPage({ onBack } = {}) {
     });
   };
 
-  const showResults = () => {
+  const showResults = (earnedPoints, timedOut) => {
     stopTimer();
-    const average = averageAnswerTime();
-    page.querySelector('.quiz-body').innerHTML = `
-      <section class="quiz-result-card">
-        <span class="quiz-result-star" aria-hidden="true">★</span>
-        <p class="quiz-result-kicker">Hebat, kuis selesai!</p>
-        <h1>Skor kamu <strong>${score}</strong></h1>
-        <p>${correctCount} dari ${QUESTIONS.length} jawaban benar · kecepatan rata-rata ${average.toFixed(1)} s/soal.</p>
-        <button type="button" class="quiz-submit-btn quiz-result-back" data-action="back">
-          Kembali ke Beranda
-        </button>
-      </section>
-    `;
-    page.querySelector('.quiz-counter').textContent = 'Kuis Selesai';
-    page.querySelector('.quiz-progress-track').setAttribute('aria-valuenow', String(QUESTIONS.length));
-    progressFill.style.width = '100%';
+    const question = QUESTIONS[questionIndex];
+    onShowResult?.({
+      isCorrect: !timedOut && selectedAnswer === question.answer,
+      question,
+      questionNumber: questionIndex + 1,
+      totalQuestions: QUESTIONS.length,
+      selectedAnswer,
+      earnedPoints,
+      totalPoints: score,
+      hasNext: questionIndex < QUESTIONS.length - 1,
+      timedOut,
+    });
   };
 
   const renderQuestion = () => {
@@ -224,31 +231,29 @@ export function createQuizPage({ onBack } = {}) {
       remainingSeconds = Math.max(0, QUESTION_SECONDS - Math.floor((Date.now() - questionStartedAt) / 1000));
       updateTimer();
       if (remainingSeconds === 0) {
-        stopTimer();
-        isAnswered = true;
-        answerTimes.push(QUESTION_SECONDS);
-        feedback.textContent = `Waktu habis. Jawaban benar: ${question.choices[question.answer]}.`;
-        revealAnswers();
-        submitLabel.textContent = questionIndex === QUESTIONS.length - 1 ? 'Lihat Hasil' : 'Soal Berikutnya';
-        updateScoreStats();
+        finishAnswer(true);
       }
     }, 200);
   };
 
-  const submitAnswer = () => {
-    if (selectedAnswer === null) {
+  const finishAnswer = (timedOut = false) => {
+    if (selectedAnswer === null && !timedOut) {
       feedback.textContent = 'Pilih salah satu jawaban terlebih dahulu.';
       return;
     }
 
     const question = QUESTIONS[questionIndex];
-    const elapsed = Math.min(QUESTION_SECONDS, (Date.now() - questionStartedAt) / 1000);
-    answerTimes.push(elapsed);
+    const elapsed = timedOut
+      ? QUESTION_SECONDS
+      : Math.min(QUESTION_SECONDS, (Date.now() - questionStartedAt) / 1000);
+    if (timedOut) answerTimes.push(QUESTION_SECONDS);
+    else answerTimes.push(elapsed);
     isAnswered = true;
     stopTimer();
 
-    if (selectedAnswer === question.answer) {
-      const earnedPoints = Math.max(50, Math.round(150 - elapsed * 12));
+    let earnedPoints = 0;
+    if (!timedOut && selectedAnswer === question.answer) {
+      earnedPoints = Math.max(50, Math.round(150 - elapsed * 12));
       score += earnedPoints;
       correctCount += 1;
       feedback.textContent = `Benar! Kamu mendapat ${earnedPoints} poin.`;
@@ -256,8 +261,8 @@ export function createQuizPage({ onBack } = {}) {
       feedback.textContent = `Belum tepat. Jawaban benar: ${question.choices[question.answer]}.`;
     }
     revealAnswers();
-    submitLabel.textContent = questionIndex === QUESTIONS.length - 1 ? 'Lihat Hasil' : 'Soal Berikutnya';
     updateScoreStats();
+    showResults(earnedPoints, timedOut);
   };
 
   const showStatistics = () => {
@@ -288,12 +293,7 @@ export function createQuizPage({ onBack } = {}) {
     }
     if (action === 'submit') {
       if (!isAnswered) {
-        submitAnswer();
-      } else if (questionIndex < QUESTIONS.length - 1) {
-        questionIndex += 1;
-        renderQuestion();
-      } else {
-        showResults();
+        finishAnswer();
       }
       return;
     }
@@ -315,6 +315,12 @@ export function createQuizPage({ onBack } = {}) {
   return {
     element: page,
     destroy: stopTimer,
+    advanceQuestion() {
+      if (questionIndex >= QUESTIONS.length - 1) return false;
+      questionIndex += 1;
+      renderQuestion();
+      return true;
+    },
   };
 }
 
