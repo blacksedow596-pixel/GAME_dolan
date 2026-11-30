@@ -33,9 +33,7 @@ Tugas:
 - Membuat menu latihan mandiri dan navigasi bawah.
   
   
-  tugas irgi – Halaman Masuk Arena
-  Anggota 2
-  
+tugas irgi – Halaman Masuk Arena
   
   Tugas:
 - Membuat halaman masuk arena permainan.
@@ -45,9 +43,7 @@ Tugas:
 - Membuat tombol Masuk Arena.
   
   
-  tugas fatkhah – Halaman Permainan / Kuis
-  Anggota 3
-  
+tugas fatkhah – Halaman Permainan / Kuis
   
   Tugas:
 - Membuat tampilan soal permainan.
@@ -57,10 +53,8 @@ Tugas:
 - Membuat sistem pemilihan jawaban.
 - Membuat sistem perhitungan kecepatan menjawab.
 
-  
-  tugas angger– Halaman Hasil Permainan
-  Anggota 4
-  
+
+tugas angger– Halaman Hasil Permainan
   
   Tugas:
 - Membuat tampilan hasil jawaban benar atau salah.
