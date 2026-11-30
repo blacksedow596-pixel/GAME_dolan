@@ -1,0 +1,15 @@
+{
+  "name": "dolan-mobile-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DOLAN (Digital Olah Logika Ajar Nusantara) - Aplikasi Edukasi Mobile SMA",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
