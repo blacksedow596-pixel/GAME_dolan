@@ -1,0 +1,154 @@
+import './styles/variables.css';
+import './styles/main.css';
+
+import { INITIAL_NOTIFICATIONS } from './data/homeData.js';
+import { createSplashScreen } from './components/SplashScreen.js';
+import { createHomePage } from './pages/HomePage.js';
+import { createBottomNav } from './components/BottomNav.js';
+import { createNotificationSheet } from './components/NotificationSheet.js';
+import { createPlaceholderPage } from './components/PlaceholderPage.js';
+
+const BOTTOM_NAV_ROUTES = new Set(['beranda', 'laporan', 'pengaturan', 'profil']);
+
+/**
+ * Entry point aplikasi DOLAN (Bagian Orang 1: Splash Screen & Beranda Mobile).
+ */
+function initApp() {
+  const root = document.getElementById('app');
+  if (!root) return;
+
+  const state = {
+    screen: 'splash', // 'splash' | 'app'
+    route: 'beranda', // 'beranda' | 'laporan' | 'pengaturan' | 'profil' | 'arena' | 'latihan'
+    notifications: INITIAL_NOTIFICATIONS.map((item) => ({ ...item })),
+    isNotifOpen: false,
+  };
+
+  let activeSplash = null;
+  let activeHome = null;
+  let activeBottomNav = null;
+  let activeSheet = null;
+  let mainContainer = null;
+
+  const getUnreadCount = () =>
+    state.notifications.filter((item) => item.unread).length;
+
+  const closeNotifications = () => {
+    if (!state.isNotifOpen || !activeSheet) return;
+    state.isNotifOpen = false;
+    activeSheet.classList.add('is-closing');
+    const sheetToRemove = activeSheet;
+    activeSheet = null;
+    window.setTimeout(() => {
+      sheetToRemove.remove();
+    }, 220);
+  };
+
+  const openNotifications = () => {
+    if (state.isNotifOpen) return;
+    state.isNotifOpen = true;
+
+    const renderSheet = () => {
+      if (activeSheet) activeSheet.remove();
+      activeSheet = createNotificationSheet({
+        notifications: state.notifications,
+        onClose: closeNotifications,
+        onMarkAllRead: () => {
+          state.notifications = state.notifications.map((item) => ({
+            ...item,
+            unread: false,
+          }));
+          activeHome?.updateNotificationBadge(0);
+          renderSheet();
+        },
+        onSelectNotification: (notifId) => {
+          state.notifications = state.notifications.map((item) =>
+            item.id === notifId ? { ...item, unread: false } : item
+          );
+          activeHome?.updateNotificationBadge(getUnreadCount());
+          renderSheet();
+        },
+      });
+      shellEl.appendChild(activeSheet);
+    };
+
+    renderSheet();
+  };
+
+  const navigateTo = (targetRoute) => {
+    if (!targetRoute || state.route === targetRoute) return;
+    state.route = targetRoute;
+    renderCurrentRoute();
+  };
+
+  const renderCurrentRoute = () => {
+    if (!mainContainer) return;
+    mainContainer.innerHTML = '';
+    activeHome = null;
+
+    if (state.route === 'beranda') {
+      activeHome = createHomePage({
+        unreadNotifications: getUnreadCount(),
+        onOpenNotifications: openNotifications,
+        onNavigate: navigateTo,
+      });
+      mainContainer.appendChild(activeHome.element);
+    } else {
+      const placeholder = createPlaceholderPage({
+        route: state.route,
+        onBackHome: () => navigateTo('beranda'),
+      });
+      mainContainer.appendChild(placeholder);
+    }
+
+    const navHighlight = BOTTOM_NAV_ROUTES.has(state.route)
+      ? state.route
+      : 'beranda';
+    activeBottomNav?.setActive(navHighlight);
+    mainContainer.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  // Shell aplikasi mobile terpusat
+  const shellEl = document.createElement('div');
+  shellEl.className = 'mobile-shell';
+  root.innerHTML = '';
+  root.appendChild(shellEl);
+
+  const showAppShell = () => {
+    state.screen = 'app';
+    shellEl.innerHTML = '';
+
+    mainContainer = document.createElement('main');
+    mainContainer.className = 'app-content';
+
+    activeBottomNav = createBottomNav({
+      activeRoute: state.route,
+      onNavigate: navigateTo,
+    });
+
+    shellEl.appendChild(mainContainer);
+    shellEl.appendChild(activeBottomNav.element);
+    renderCurrentRoute();
+  };
+
+  // Tampilkan Splash Screen pertama kali saat aplikasi dibuka
+  activeSplash = createSplashScreen({
+    durationMs: 2500,
+    onComplete: () => {
+      activeSplash?.destroy();
+      activeSplash = null;
+      showAppShell();
+    },
+  });
+
+  shellEl.appendChild(activeSplash.element);
+
+  // Tutup panel notifikasi dengan tombol Escape
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && state.isNotifOpen) {
+      closeNotifications();
+    }
+  });
+}
+
+initApp();
