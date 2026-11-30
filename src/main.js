@@ -9,6 +9,7 @@ import { createNotificationSheet } from './components/NotificationSheet.js';
 import { createPlaceholderPage } from './components/PlaceholderPage.js';
 import { createArenaPage } from './pages/ArenaPage.js';
 import { createQuizPage } from './pages/QuizPage.js';
+import { createGameResultPage } from './pages/GameResultPage.js';
 
 const BOTTOM_NAV_ROUTES = new Set(['beranda', 'laporan', 'pengaturan', 'profil']);
 
@@ -24,6 +25,8 @@ function initApp() {
     route: 'beranda', // 'beranda' | 'laporan' | 'pengaturan' | 'profil' | 'arena' | 'latihan'
     notifications: INITIAL_NOTIFICATIONS.map((item) => ({ ...item })),
     isNotifOpen: false,
+    result: null,
+    totalPoints: 0,
   };
 
   let activeSplash = null;
@@ -31,6 +34,7 @@ function initApp() {
   let activeBottomNav = null;
   let activeSheet = null;
   let activeInteractivePage = null;
+  let quizSession = null;
   let mainContainer = null;
 
   const getUnreadCount = () =>
@@ -103,8 +107,38 @@ function initApp() {
     } else if (state.route === 'latihan') {
       mainContainer.className = 'app-content quiz-app-content';
       activeBottomNav?.element.remove();
-      activeInteractivePage = createQuizPage({
-        onBack: () => navigateTo('beranda'),
+      if (!quizSession) {
+        quizSession = createQuizPage({
+          initialScore: state.totalPoints,
+          onBack: () => {
+            quizSession = null;
+            navigateTo('beranda');
+          },
+          onShowResult: (result) => {
+            state.totalPoints = result.totalPoints;
+            state.result = result;
+            navigateTo('hasil');
+          },
+        });
+      }
+      activeInteractivePage = quizSession;
+      mainContainer.appendChild(quizSession.element);
+    } else if (state.route === 'hasil') {
+      mainContainer.className = 'app-content result-app-content';
+      activeBottomNav?.element.remove();
+      activeInteractivePage = createGameResultPage({
+        ...state.result,
+        onBackToHome: () => {
+          quizSession = null;
+          navigateTo('beranda');
+        },
+        onNextQuestion: () => {
+          if (quizSession?.advanceQuestion()) navigateTo('latihan');
+        },
+        onFinish: () => {
+          quizSession = null;
+          navigateTo('beranda');
+        },
       });
       mainContainer.appendChild(activeInteractivePage.element);
     } else if (state.route === 'beranda') {
