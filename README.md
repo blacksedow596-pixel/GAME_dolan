@@ -33,4 +33,5 @@ Aplikasi web mobile edukasi untuk siswa SMA kelas 10–12 (*Belajar • Bermain 
   - Ringkasan Aktivitas (*Total Soal: 940*, *Peringkat: #2*, *Akurasi: 78%*).
   - Menu Utama (*Latihan Mandiri* & *Sesi Game*).
   - Navigasi bawah sticky ([BottomNav.js](src/components/BottomNav.js)): *Beranda*, *Laporan*, *Pengaturan*, *Profil*.
-- **Placeholder Navigasi** ([PlaceholderPage.js](src/components/PlaceholderPage.js)): Titik sambung sementara untuk halaman yang dikerjakan Anggota 2, 3, dan 4.
+- **Kuis DOLAN** ([QuizPage.js](src/pages/QuizPage.js)): halaman kuis dengan 10 soal, empat pilihan, timer 45 detik, pemilihan dan pemeriksaan jawaban, statistik, serta poin yang dihitung berdasarkan kecepatan menjawab. Tombol **Gabung Sekarang** membuka formulir ASALink Arena; setelah nama dan kode room diisi, pemain masuk ke kuis.
+- **Placeholder Navigasi** ([PlaceholderPage.js](src/components/PlaceholderPage.js)) masih digunakan untuk halaman lain yang belum dikembangkan.
