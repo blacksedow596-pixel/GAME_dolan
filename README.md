@@ -23,15 +23,56 @@ Aplikasi web mobile edukasi untuk siswa SMA kelas 10–12 (*Belajar • Bermain 
    npm run build
    ```
 
-## Bagian yang Sudah Diimplementasikan (Orang 1)
+tugas dandy – Splash Screen dan Beranda
 
-- **Splash Screen** ([SplashScreen.js](src/components/SplashScreen.js)): Logo buku terbuka & topi wisuda, identitas DOLAN, slogan, ilustrasi gedung sekolah, dan progress bar otomatis menuju Beranda.
-- **Beranda Mobile** ([HomePage.js](src/pages/HomePage.js)):
-  - Header logo DOLAN & tombol notifikasi interaktif ([NotificationSheet.js](src/components/NotificationSheet.js)).
-  - Kartu identitas siswa (*Raka Pratama — Kelas X IPA 2*).
-  - Kartu *Sesi Game Berlangsung* (*Speed Clash • Matematika - Bab 3 • Room: 482 913*) dengan tombol **Gabung Sekarang**.
-  - Ringkasan Aktivitas (*Total Soal: 940*, *Peringkat: #2*, *Akurasi: 78%*).
-  - Menu Utama (*Latihan Mandiri* & *Sesi Game*).
-  - Navigasi bawah sticky ([BottomNav.js](src/components/BottomNav.js)): *Beranda*, *Laporan*, *Pengaturan*, *Profil*.
-- **Kuis DOLAN** ([QuizPage.js](src/pages/QuizPage.js)): halaman kuis dengan 10 soal, empat pilihan, timer 45 detik, statistik, dan poin yang dihitung berdasarkan kecepatan menjawab. Setiap jawaban membuka [halaman hasil](src/pages/GameResultPage.js) dengan kunci serta pembahasan sesuai soal; pemain dapat lanjut ke soal berikutnya tanpa mengulang progres. Tombol **Gabung Sekarang** membuka formulir ASALink Arena; setelah nama dan kode room diisi, pemain masuk ke kuis.
-- **Placeholder Navigasi** ([PlaceholderPage.js](src/components/PlaceholderPage.js)) masih digunakan untuk halaman lain yang belum dikembangkan.
+Tugas:
+- Membuat tampilan pembuka aplikasi (Splash Screen).
+- Membuat halaman Beranda Mobile.
+- Membuat identitas pengguna (nama dan kelas).
+- Membuat informasi sesi game yang sedang berlangsung.
+- Membuat menu latihan mandiri dan navigasi bawah.
+  
+  
+  tugas irgi – Halaman Masuk Arena
+  Anggota 2
+  
+  
+  Tugas:
+- Membuat halaman masuk arena permainan.
+- Membuat kolom kode room.
+- Membuat kolom nama panggilan.
+- Membuat fitur pindai QR Code.
+- Membuat tombol Masuk Arena.
+  
+  
+  tugas fatkhah – Halaman Permainan / Kuis
+  Anggota 3
+  
+  
+  Tugas:
+- Membuat tampilan soal permainan.
+- Membuat informasi nomor soal dan jumlah poin.
+- Membuat indikator waktu atau progress bar.
+- Membuat empat pilihan jawaban (A, B, C, D).
+- Membuat sistem pemilihan jawaban.
+- Membuat sistem perhitungan kecepatan menjawab.
+
+  
+  tugas angger– Halaman Hasil Permainan
+  Anggota 4
+  
+  
+  Tugas:
+- Membuat tampilan hasil jawaban benar atau salah.
+- Membuat informasi poin yang diperoleh.
+- Membuat informasi peringkat pemain.
+- Membuat tampilan pembahasan jawaban.
+- Membuat tombol kembali ke soal atau arena.
+
+Ringkasan pembagian keseluruhan
+Berikut pembagian tugas anggota dari tampilan Dashboard Web dan Mobile:
+Anggota	Dashboard Web (Guru)	Tampilan Mobile
+dandy	Dashboard, Laporan, Pengaturan	Splash Screen dan Beranda
+irgi	Bank Soal	Masuk Arena
+fatkah	Sesi Game	Permainan / Kuis
+angger Kelas dan Siswa	Hasil Permainan
