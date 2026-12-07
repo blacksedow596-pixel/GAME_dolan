@@ -1,13 +1,18 @@
 import './styles/variables.css';
 import './styles/main.css';
 
+<<<<<<< HEAD
 import { INITIAL_NOTIFICATIONS, STUDENT_PROFILE } from './data/homeData.js';
+=======
+import { INITIAL_NOTIFICATIONS } from './data/homeData.js';
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
 import { createSplashScreen } from './components/SplashScreen.js';
 import { createHomePage } from './pages/HomePage.js';
 import { createBottomNav } from './components/BottomNav.js';
 import { createNotificationSheet } from './components/NotificationSheet.js';
 import { createPlaceholderPage } from './components/PlaceholderPage.js';
 import { createArenaPage } from './pages/ArenaPage.js';
+<<<<<<< HEAD
 import { createArenaQuizPage } from './pages/ArenaQuizPage.js';
 import { createPracticeQuizPage } from './pages/PracticeQuizPage.js';
 import { createGameResultPage } from './pages/GameResultPage.js';
@@ -18,6 +23,12 @@ import { createProfilePage } from './pages/ProfilePage.js';
 import { EXERCISES, LEADERBOARD_PEERS } from './data/exercises.js';
 
 const BOTTOM_NAV_ROUTES = new Set(['beranda', 'latihan', 'peringkat', 'leaderboard', 'profil']);
+=======
+import { createQuizPage } from './pages/QuizPage.js';
+import { createGameResultPage } from './pages/GameResultPage.js';
+
+const BOTTOM_NAV_ROUTES = new Set(['beranda', 'laporan', 'pengaturan', 'profil']);
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
 
 /**
  * Entry point aplikasi DOLAN (Bagian Orang 1: Splash Screen & Beranda Mobile).
@@ -28,6 +39,7 @@ function initApp() {
 
   const state = {
     screen: 'splash', // 'splash' | 'app'
+<<<<<<< HEAD
     route: 'beranda',
     notifications: INITIAL_NOTIFICATIONS.map((item) => ({ ...item })),
     isNotifOpen: false,
@@ -44,6 +56,13 @@ function initApp() {
     activeExerciseId: EXERCISES[0].id,
     currentQuestionNumber: 1,
     leaderboardExerciseId: null,
+=======
+    route: 'beranda', // 'beranda' | 'laporan' | 'pengaturan' | 'profil' | 'arena' | 'latihan'
+    notifications: INITIAL_NOTIFICATIONS.map((item) => ({ ...item })),
+    isNotifOpen: false,
+    result: null,
+    totalPoints: 0,
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
   };
 
   let activeSplash = null;
@@ -52,7 +71,10 @@ function initApp() {
   let activeSheet = null;
   let activeInteractivePage = null;
   let quizSession = null;
+<<<<<<< HEAD
   let arenaSession = null;
+=======
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
   let mainContainer = null;
 
   const getUnreadCount = () =>
@@ -106,6 +128,7 @@ function initApp() {
     renderCurrentRoute();
   };
 
+<<<<<<< HEAD
   const recordExerciseCompletion = (result) => {
     const exercise = EXERCISES.find((item) => item.id === result.exerciseId);
     if (!exercise) throw new Error(`Latihan tidak ditemukan: ${result.exerciseId}`);
@@ -146,6 +169,8 @@ function initApp() {
     },
   });
 
+=======
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
   const renderCurrentRoute = () => {
     if (!mainContainer) return;
     activeInteractivePage?.destroy?.();
@@ -158,6 +183,7 @@ function initApp() {
       activeBottomNav?.element.remove();
       const arena = createArenaPage({
         onBack: () => navigateTo('beranda'),
+<<<<<<< HEAD
         onStartQuiz: ({ playerName }) => {
           arenaSession = createArenaQuizPage({
             playerName,
@@ -172,10 +198,14 @@ function initApp() {
           });
           navigateTo('arena-game');
         },
+=======
+        onStartQuiz: () => navigateTo('latihan'),
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
       });
       activeInteractivePage = arena;
       mainContainer.appendChild(arena.element);
     } else if (state.route === 'latihan') {
+<<<<<<< HEAD
       mainContainer.className = 'app-content exercise-list-app-content';
       if (activeBottomNav) shellEl.appendChild(activeBottomNav.element);
       const exerciseList = createExerciseListPage({
@@ -203,11 +233,32 @@ function initApp() {
       activeBottomNav?.element.remove();
       activeInteractivePage = quizSession;
       if (quizSession) mainContainer.appendChild(quizSession.element);
+=======
+      mainContainer.className = 'app-content quiz-app-content';
+      activeBottomNav?.element.remove();
+      if (!quizSession) {
+        quizSession = createQuizPage({
+          initialScore: state.totalPoints,
+          onBack: () => {
+            quizSession = null;
+            navigateTo('beranda');
+          },
+          onShowResult: (result) => {
+            state.totalPoints = result.totalPoints;
+            state.result = result;
+            navigateTo('hasil');
+          },
+        });
+      }
+      activeInteractivePage = quizSession;
+      mainContainer.appendChild(quizSession.element);
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
     } else if (state.route === 'hasil') {
       mainContainer.className = 'app-content result-app-content';
       activeBottomNav?.element.remove();
       activeInteractivePage = createGameResultPage({
         ...state.result,
+<<<<<<< HEAD
         rank: `#${getCurrentRank(state.totalPoints + (state.result?.hasNext ? 0 : state.result?.totalPoints ?? 0))}`,
         onBackToExercises: () => {
           if (state.result?.hasNext) {
@@ -280,10 +331,22 @@ function initApp() {
         onFinish: () => {
           arenaSession = null;
           state.arenaResult = null;
+=======
+        onBackToHome: () => {
+          quizSession = null;
+          navigateTo('beranda');
+        },
+        onNextQuestion: () => {
+          if (quizSession?.advanceQuestion()) navigateTo('latihan');
+        },
+        onFinish: () => {
+          quizSession = null;
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
           navigateTo('beranda');
         },
       });
       mainContainer.appendChild(activeInteractivePage.element);
+<<<<<<< HEAD
     } else if (state.route === 'leaderboard' || state.route === 'peringkat') {
       mainContainer.className = 'app-content ranking-app-content';
       if (activeBottomNav) shellEl.appendChild(activeBottomNav.element);
@@ -300,18 +363,24 @@ function initApp() {
         onBackToExercises: () => navigateTo(exercise ? 'latihan' : 'beranda'),
       });
       mainContainer.appendChild(leaderboard.element);
+=======
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
     } else if (state.route === 'beranda') {
       mainContainer.className = 'app-content';
       if (activeBottomNav) shellEl.appendChild(activeBottomNav.element);
       activeHome = createHomePage({
         unreadNotifications: getUnreadCount(),
+<<<<<<< HEAD
         totalPoints: state.totalPoints,
         rank: getCurrentRank(state.totalPoints),
         studentName: state.studentName,
+=======
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
         onOpenNotifications: openNotifications,
         onNavigate: navigateTo,
       });
       mainContainer.appendChild(activeHome.element);
+<<<<<<< HEAD
     } else if (state.route === 'profil') {
       mainContainer.className = 'app-content profile-app-content';
       if (activeBottomNav) shellEl.appendChild(activeBottomNav.element);
@@ -327,6 +396,8 @@ function initApp() {
         },
       });
       mainContainer.appendChild(activeInteractivePage.element);
+=======
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
     } else {
       mainContainer.className = 'app-content';
       if (activeBottomNav) shellEl.appendChild(activeBottomNav.element);
@@ -337,12 +408,19 @@ function initApp() {
       mainContainer.appendChild(placeholder);
     }
 
+<<<<<<< HEAD
     const navHighlight = state.route === 'leaderboard' ? 'peringkat' : state.route;
     activeBottomNav?.setActive(navHighlight);
     activeBottomNav?.element.classList.toggle('is-exercise-active', state.route === 'latihan');
     activeBottomNav?.element.classList.toggle('is-ranking-active', state.route === 'peringkat' || state.route === 'leaderboard');
     activeBottomNav?.element.classList.toggle('is-profile-active', state.route === 'profil');
     shellEl.classList.toggle('is-exercise-screen', state.route === 'latihan');
+=======
+    const navHighlight = BOTTOM_NAV_ROUTES.has(state.route)
+      ? state.route
+      : 'beranda';
+    activeBottomNav?.setActive(navHighlight);
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
     mainContainer.scrollTo({ top: 0, behavior: 'instant' });
   };
 
@@ -389,8 +467,11 @@ function initApp() {
   });
 }
 
+<<<<<<< HEAD
 function getCurrentRank(points) {
   return LEADERBOARD_PEERS.filter((player) => player.points > points).length + 1;
 }
 
+=======
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
 initApp();

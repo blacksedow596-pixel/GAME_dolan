@@ -52,10 +52,13 @@ button:focus-visible {
   box-shadow: 0 18px 50px rgba(32, 59, 96, 0.14);
 }
 
+<<<<<<< HEAD
 .mobile-shell.is-exercise-screen {
   border-radius: 28px;
 }
 
+=======
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
 .app-content {
   flex: 1;
   overflow-y: auto;
@@ -928,6 +931,7 @@ button:focus-visible {
   font-weight: 700;
 }
 
+<<<<<<< HEAD
 .bottom-nav.is-exercise-active {
   left: 10px;
   right: 10px;
@@ -959,6 +963,8 @@ button:focus-visible {
   font-size: 0.7rem;
 }
 
+=======
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
 /* =========================================================
    SHEET NOTIFIKASI
    ========================================================= */
@@ -1790,6 +1796,7 @@ button:focus-visible {
 }
 
 /* =========================================================
+<<<<<<< HEAD
    LATIHAN & PERINGKAT
    ========================================================= */
 .learning-app-content {
@@ -2757,6 +2764,8 @@ button:focus-visible {
 }
 
 /* =========================================================
+=======
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
    HALAMAN KUIS DOLAN
    ========================================================= */
 .quiz-app-content {
@@ -3883,6 +3892,7 @@ button:focus-visible {
     padding-left: 8px;
   }
 }
+<<<<<<< HEAD
 
 /* =========================================================
    RINGKASAN LATIHAN & PERINGKAT KELAS
@@ -5718,3 +5728,5 @@ button:focus-visible {
   white-space: nowrap;
   clip-path: inset(50%);
 }
+=======
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80

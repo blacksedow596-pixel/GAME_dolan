@@ -19,9 +19,12 @@ import {
  */
 export function createHomePage({
   unreadNotifications = 0,
+<<<<<<< HEAD
   totalPoints = 940,
   rank = 2,
   studentName = STUDENT_PROFILE.name,
+=======
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
   onOpenNotifications,
   onNavigate,
 } = {}) {
@@ -62,13 +65,21 @@ export function createHomePage({
         type="button"
         class="student-card"
         data-route="profil"
+<<<<<<< HEAD
         aria-label="Buka profil ${studentName}, ${STUDENT_PROFILE.className}"
+=======
+        aria-label="Buka profil ${STUDENT_PROFILE.name}, ${STUDENT_PROFILE.className}"
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
       >
         <div class="student-avatar-wrap">
           ${StudentAvatarSvg()}
         </div>
         <div class="student-info">
+<<<<<<< HEAD
           <strong class="student-name">${studentName}</strong>
+=======
+          <strong class="student-name">${STUDENT_PROFILE.name}</strong>
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
           <span class="student-class">${STUDENT_PROFILE.className}</span>
         </div>
         <span class="student-chevron" aria-hidden="true">
@@ -118,14 +129,20 @@ export function createHomePage({
           </span>
           <span>Ringkasan Aktivitas</span>
         </h2>
+<<<<<<< HEAD
         <button type="button" class="section-link-btn" data-route="peringkat">
           <span>Lihat Peringkat</span>
+=======
+        <button type="button" class="section-link-btn" data-route="laporan">
+          <span>Lihat Semua</span>
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
           ${getUiIcon('chevronRight', 'section-link-chevron')}
         </button>
       </div>
 
       <div class="stats-grid">
         ${ACTIVITY_STATS.map(
+<<<<<<< HEAD
           (stat) => {
             const value = stat.id === 'total-soal'
               ? totalPoints.toLocaleString('id-ID')
@@ -133,15 +150,25 @@ export function createHomePage({
               ? `#${rank}`
               : stat.value;
             return `
+=======
+          (stat) => `
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
           <article class="stat-card stat-card--${stat.variant}">
             <div class="stat-icon-wrap" aria-hidden="true">
               ${getUiIcon(stat.icon, 'stat-icon-svg')}
             </div>
+<<<<<<< HEAD
             <strong class="stat-value">${value}</strong>
             <span class="stat-label">${stat.label}</span>
           </article>
         `
           }
+=======
+            <strong class="stat-value">${stat.value}</strong>
+            <span class="stat-label">${stat.label}</span>
+          </article>
+        `
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
         ).join('')}
       </div>
     </section>

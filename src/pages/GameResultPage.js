@@ -11,10 +11,14 @@ export function createGameResultPage({
   hasNext = false,
   timedOut = false,
   rank = '#2',
+<<<<<<< HEAD
   exerciseTitle = 'Latihan',
   primaryLabel = 'Kembali ke Latihan',
   finishLabel = `Lihat leaderboard ${exerciseTitle}`,
   onBackToExercises,
+=======
+  onBackToHome,
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
   onNextQuestion,
   onFinish,
 } = {}) {
@@ -126,13 +130,21 @@ export function createGameResultPage({
 
       <div class="result-actions">
         <button type="button" class="result-action-primary" data-action="home">
+<<<<<<< HEAD
           ${getUiIcon('bookOpen', 'result-action-icon')}<span>${primaryLabel}</span>
+=======
+          ${getUiIcon('home', 'result-action-icon')}<span>Kembali ke Beranda</span>
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
         </button>
         <button type="button" class="result-action-secondary" data-action="${hasNext ? 'next' : 'finish'}">
           <svg class="result-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M5 12h14m-7-7 7 7-7 7"/>
           </svg>
+<<<<<<< HEAD
           <span>${hasNext ? 'Lanjut ke Soal Berikutnya' : finishLabel}</span>
+=======
+          <span>${hasNext ? 'Lanjut ke Soal Berikutnya' : 'Kuis Selesai'}</span>
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
         </button>
       </div>
     </div>
@@ -155,7 +167,11 @@ export function createGameResultPage({
 
   page.addEventListener('click', (event) => {
     const action = event.target.closest('[data-action]')?.dataset.action;
+<<<<<<< HEAD
     if (action === 'home') onBackToExercises?.();
+=======
+    if (action === 'home') onBackToHome?.();
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
     if (action === 'next') onNextQuestion?.();
     if (action === 'finish') onFinish?.();
   });

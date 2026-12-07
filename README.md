@@ -2,6 +2,7 @@
 
 Aplikasi web mobile edukasi untuk siswa SMA kelas 10–12 (*Belajar • Bermain • Berprestasi*).
 
+<<<<<<< HEAD
 ## Alur Latihan Mobile
 
 - Tab **Latihan** menampilkan daftar latihan yang dapat difilter berdasarkan mata pelajaran.
@@ -11,6 +12,8 @@ Aplikasi web mobile edukasi untuk siswa SMA kelas 10–12 (*Belajar • Bermain 
 - Tab **Profil** menampilkan identitas, peringkat, poin, ringkasan aktivitas, dan menu akun siswa.
 - **Arena** tetap menjadi mode terpisah: siswa masuk dengan kode room/nama atau memindai QR, lalu bermain di sesi Arena.
 
+=======
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
 ## Menjalankan Proyek Secara Lokal
 
 1. Pastikan berada di folder proyek:

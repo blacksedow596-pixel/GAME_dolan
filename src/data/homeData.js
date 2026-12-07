@@ -31,7 +31,11 @@ export const ACTIVITY_STATS = [
   {
     id: 'total-soal',
     value: '940',
+<<<<<<< HEAD
     label: 'Total Poin',
+=======
+    label: 'Total Soal',
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
     variant: 'sky',
     icon: 'checkCircle',
   },
@@ -70,8 +74,13 @@ export const MAIN_MENUS = [
 
 export const BOTTOM_NAV_ITEMS = [
   { id: 'beranda', label: 'Beranda', icon: 'home' },
+<<<<<<< HEAD
   { id: 'latihan', label: 'Latihan', icon: 'book' },
   { id: 'peringkat', label: 'Peringkat', icon: 'trophyOutline' },
+=======
+  { id: 'laporan', label: 'Laporan', icon: 'chart' },
+  { id: 'pengaturan', label: 'Pengaturan', icon: 'settings' },
+>>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
   { id: 'profil', label: 'Profil', icon: 'user' },
 ];
 
