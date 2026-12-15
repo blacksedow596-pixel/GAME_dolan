@@ -22,10 +22,7 @@ export function createHomePage({
   rank = 2,
   accuracy = null,
   studentName = STUDENT_PROFILE.name,
-<<<<<<< HEAD
-=======
   studentClass = STUDENT_PROFILE.className,
->>>>>>> branch-lokal
   activeSessions = [],
 
   onOpenNotifications,
@@ -77,11 +74,7 @@ export function createHomePage({
         <div class="student-info">
           <strong class="student-name"></strong>
 
-<<<<<<< HEAD
-          <span class="student-class">${STUDENT_PROFILE.className}</span>
-=======
           <span class="student-class"></span>
->>>>>>> branch-lokal
         </div>
         <span class="student-chevron" aria-hidden="true">
           ${getUiIcon('chevronRight', 'chevron-svg')}
@@ -202,16 +195,10 @@ export function createHomePage({
   `;
 
   page.querySelector('.student-name').textContent = studentName;
-<<<<<<< HEAD
-  page.querySelector('.student-card').setAttribute(
-    'aria-label',
-    `Buka profil ${studentName}, ${STUDENT_PROFILE.className}`
-=======
   page.querySelector('.student-class').textContent = studentClass;
   page.querySelector('.student-card').setAttribute(
     'aria-label',
     `Buka profil ${studentName}, ${studentClass}`
->>>>>>> branch-lokal
   );
   const renderAvailableSessions = (sessions = []) => {
     const [session, ...otherSessions] = sessions;

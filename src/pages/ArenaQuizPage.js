@@ -133,13 +133,6 @@ export function createArenaQuizPage({
 
   const waktuServer = () => Date.now() + serverOffsetMs;
 
-<<<<<<< HEAD
-  const updateTimer = () => {
-    const minutes = Math.floor(remainingSeconds / 60);
-    const seconds = remainingSeconds % 60;
-    timerLabel.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-    timerLabel.classList.toggle('is-low', remainingSeconds <= 10);
-=======
   const getRemainingSecondsFromProgress = () => {
     if (questionIndex < 0 || liveProgress?.jawabanDitampilkan || liveProgress?.status === 'selesai') {
       return 0;
@@ -162,7 +155,6 @@ export function createArenaQuizPage({
       ? '--:--'
       : `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
     timerLabel.classList.toggle('is-low', questionIndex >= 0 && remainingSeconds <= 10);
->>>>>>> branch-lokal
   };
 
   const revealAnswers = () => {
@@ -178,16 +170,6 @@ export function createArenaQuizPage({
 
   const startTimer = () => {
     stopTimer();
-<<<<<<< HEAD
-    if (questionIndex < 0 || !liveProgress?.mulaiMs || liveProgress.jawabanDitampilkan) return;
-    questionStartedAt = liveProgress.mulaiMs;
-    timerDeadline = questionStartedAt + questionSeconds * 1000;
-    timerId = window.setInterval(() => {
-      remainingSeconds = Math.max(0, Math.ceil((timerDeadline - waktuServer()) / 1000));
-      updateTimer();
-      if (remainingSeconds === 0) finishAnswer(true);
-    }, 200);
-=======
     if (questionIndex < 0 || liveProgress?.jawabanDitampilkan || liveProgress?.status === 'selesai') {
       return;
     }
@@ -219,7 +201,6 @@ export function createArenaQuizPage({
     if (remainingSeconds > 0) {
       timerId = window.setInterval(tick, 200);
     }
->>>>>>> branch-lokal
   };
 
   const renderAnswers = (question) => {
@@ -277,20 +258,11 @@ export function createArenaQuizPage({
     const question = questions[questionIndex];
     selectedAnswer = null;
     typedAnswer = '';
-<<<<<<< HEAD
-    isAnswered = Boolean(liveProgress?.jawabanDitampilkan);
-    isSubmitting = false;
-    questionSeconds = Math.max(1, Number(question.durationSeconds) || DEFAULT_QUESTION_SECONDS);
-    questionStartedAt = Number(liveProgress?.mulaiMs) || waktuServer();
-    timerDeadline = questionStartedAt + questionSeconds * 1000;
-    remainingSeconds = Math.max(0, Math.ceil((timerDeadline - waktuServer()) / 1000));
-=======
     isAnswered = Boolean(liveProgress?.jawabanDitampilkan || liveProgress?.status === 'selesai');
     isSubmitting = false;
     questionSeconds = Math.max(1, Number(question.durationSeconds) || DEFAULT_QUESTION_SECONDS);
     questionStartedAt = Number(liveProgress?.mulaiMs) || 0;
     remainingSeconds = getRemainingSecondsFromProgress();
->>>>>>> branch-lokal
     feedback.textContent = isAnswered ? 'Waktu soal ini berakhir. Menunggu soal berikutnya dari guru.' : '';
     prompt.textContent = question.prompt;
     page.querySelector('.quiz-counter').textContent = `Soal ${questionIndex + 1} / ${questions.length}`;
@@ -323,16 +295,10 @@ export function createArenaQuizPage({
       return;
     }
 
-<<<<<<< HEAD
-    const elapsedMs = timedOut
-      ? questionSeconds * 1000
-      : Math.min(questionSeconds * 1000, waktuServer() - questionStartedAt);
-=======
     const elapsedBase = questionStartedAt > 0 ? waktuServer() - questionStartedAt : 0;
     const elapsedMs = timedOut
       ? questionSeconds * 1000
       : Math.max(0, Math.min(questionSeconds * 1000, elapsedBase));
->>>>>>> branch-lokal
     stopTimer();
     isSubmitting = true;
     submitButton.disabled = true;
@@ -399,12 +365,9 @@ export function createArenaQuizPage({
       exerciseId: session.id,
       exerciseTitle: sessionTitle,
       timedOut,
-<<<<<<< HEAD
-=======
       questionSeconds,
       mulaiMs: questionStartedAt,
       serverOffsetMs,
->>>>>>> branch-lokal
     });
   };
 
@@ -458,8 +421,6 @@ export function createArenaQuizPage({
   return {
     element: page,
     destroy: stopTimer,
-<<<<<<< HEAD
-=======
     resumeSync(latestProgress) {
       if (latestProgress) {
         this.syncProgress(latestProgress);
@@ -467,7 +428,6 @@ export function createArenaQuizPage({
         startTimer();
       }
     },
->>>>>>> branch-lokal
     syncProgress(nextProgress) {
       liveProgress = nextProgress;
       if (Number.isFinite(Number(nextProgress?.serverOffsetMs))) {
@@ -475,11 +435,8 @@ export function createArenaQuizPage({
       }
       if (nextProgress?.status === 'selesai') {
         stopTimer();
-<<<<<<< HEAD
-=======
         remainingSeconds = 0;
         updateTimer();
->>>>>>> branch-lokal
         isAnswered = true;
         feedback.textContent = 'Sesi telah diselesaikan guru.';
         answers.querySelectorAll('button, input').forEach((input) => {
@@ -499,14 +456,9 @@ export function createArenaQuizPage({
 
       const nextIndex = questions.findIndex((question) => question.id === nextProgress.soalId);
       if (nextIndex < 0) throw new Error('Soal aktif dari API tidak termasuk dalam sesi ini.');
-<<<<<<< HEAD
-      const questionChanged = nextIndex !== questionIndex
-        || nextProgress.mulaiMs !== questionStartedAt;
-=======
       const nextStartedMs = Number(nextProgress.mulaiMs) || 0;
       const questionChanged = nextIndex !== questionIndex
         || (questionStartedAt > 0 && nextStartedMs > 0 && nextStartedMs !== questionStartedAt);
->>>>>>> branch-lokal
       if (questionChanged) {
         questionIndex = nextIndex;
         renderQuestion();
@@ -514,11 +466,6 @@ export function createArenaQuizPage({
         return true;
       }
 
-<<<<<<< HEAD
-      if (nextProgress.jawabanDitampilkan && !isAnswered) {
-        stopTimer();
-        isAnswered = true;
-=======
       if (questionStartedAt <= 0 && nextStartedMs > 0) {
         questionStartedAt = nextStartedMs;
       }
@@ -531,22 +478,18 @@ export function createArenaQuizPage({
           isAnswered = true;
           revealAnswers();
         }
->>>>>>> branch-lokal
         feedback.textContent = 'Waktu soal ini berakhir. Menunggu soal berikutnya dari guru.';
         answers.querySelectorAll('button, input').forEach((input) => {
           input.disabled = true;
         });
         submitButton.disabled = true;
         submitLabel.textContent = 'Menunggu soal berikutnya';
-<<<<<<< HEAD
-=======
       } else {
         remainingSeconds = getRemainingSecondsFromProgress();
         updateTimer();
         if (!timerId && remainingSeconds > 0) {
           startTimer();
         }
->>>>>>> branch-lokal
       }
       return false;
     },

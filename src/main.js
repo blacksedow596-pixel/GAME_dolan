@@ -21,11 +21,8 @@ import { EXERCISES, LEADERBOARD_PEERS } from './data/exercises.js';
 import {
   ApiError,
   loginStudent,
-<<<<<<< HEAD
-=======
   switchStudentAccount,
   getSavedStudentCredentials,
->>>>>>> branch-lokal
   joinArenaSession,
   listExercises,
   startExercise,
@@ -36,9 +33,6 @@ import {
   getStudentHome,
 } from './services/api.js';
 
-<<<<<<< HEAD
-const BOTTOM_NAV_ROUTES = new Set(['beranda', 'latihan', 'peringkat', 'leaderboard', 'profil']);
-=======
 const BOTTOM_NAV_ROUTES = new Set(['beranda', 'latihan', 'peringkat', 'leaderboard', 'profil', 'pengaturan']);
 const PREFS_STORAGE_KEY = 'dolan_profile_settings';
 const DEFAULT_PREFERENCES = {
@@ -88,7 +82,6 @@ function playFeedbackSound(isCorrect) {
     // Abaikan jika audio diblokir browser.
   }
 }
->>>>>>> branch-lokal
 
 
 /**
@@ -125,11 +118,8 @@ function initApp() {
     currentQuestionNumber: 1,
     leaderboardExerciseId: null,
     apiExercises: [],
-<<<<<<< HEAD
-=======
     isLoadingExercises: true,
     exercisesError: '',
->>>>>>> branch-lokal
     studentToken: null,
     apiStudent: null,
     activeSessions: [],
@@ -145,28 +135,16 @@ function initApp() {
   let activeSheet = null;
   let activeInteractivePage = null;
   let quizSession = null;
-<<<<<<< HEAD
-=======
   let lastPracticeQuestions = [];
->>>>>>> branch-lokal
   let arenaSession = null;
   let arenaProgressTimer = null;
   let arenaProgressRequestActive = false;
   let arenaProgressGeneration = 0;
-<<<<<<< HEAD
-=======
   let exercisesRefreshPromise = null;
->>>>>>> branch-lokal
 
   let mainContainer = null;
   let studentLoginPromise = null;
 
-<<<<<<< HEAD
-  const ensureStudentLogin = () => {
-    if (state.studentToken) return Promise.resolve({ token: state.studentToken });
-    if (!studentLoginPromise) {
-      studentLoginPromise = loginStudent()
-=======
   const ensureStudentLogin = ({ forceRefresh = false } = {}) => {
     if (!forceRefresh && state.studentToken) {
       return Promise.resolve({ token: state.studentToken });
@@ -177,7 +155,6 @@ function initApp() {
     }
     if (!studentLoginPromise) {
       studentLoginPromise = loginStudent({ forceRefresh })
->>>>>>> branch-lokal
         .then((login) => {
           state.studentToken = login.token;
           return login;
@@ -189,8 +166,6 @@ function initApp() {
     return studentLoginPromise;
   };
 
-<<<<<<< HEAD
-=======
   const withStudentAuth = async (operation) => {
     let login = await ensureStudentLogin();
     try {
@@ -307,8 +282,6 @@ function initApp() {
     await syncAllStudentData();
     return switched.siswa;
   };
-
->>>>>>> branch-lokal
   const stopArenaProgressPolling = () => {
     arenaProgressGeneration += 1;
     if (arenaProgressTimer !== null) window.clearInterval(arenaProgressTimer);
@@ -326,12 +299,6 @@ function initApp() {
         const progres = await getArenaSessionProgress(token, sessionId);
         if (generation !== arenaProgressGeneration || state.arenaSessionId !== sessionId) return;
         const previous = state.arenaProgress;
-<<<<<<< HEAD
-        const questionChanged = Boolean(progres.soalId)
-          && (progres.soalId !== previous?.soalId || progres.mulaiMs !== previous?.mulaiMs);
-        state.arenaProgress = progres;
-        const componentChangedQuestion = arenaSession?.syncProgress(progres) || false;
-=======
         const prevStartedMs = Number(previous?.mulaiMs) || 0;
         const nextStartedMs = Number(progres.mulaiMs) || 0;
         const questionChanged = Boolean(progres.soalId)
@@ -342,7 +309,6 @@ function initApp() {
         if (state.route === 'arena-hasil') {
           activeInteractivePage?.syncArenaProgress?.(progres);
         }
->>>>>>> branch-lokal
         if (questionChanged && componentChangedQuestion && state.route === 'arena-hasil') {
           state.arenaResult = null;
           navigateTo('arena-game');
@@ -435,37 +401,6 @@ function initApp() {
     state.leaderboardExerciseId = exercise.id;
   };
 
-<<<<<<< HEAD
-  const createPracticeSession = (exerciseId, questionIndices, apiData) => createPracticeQuizPage({
-    exerciseId,
-    exercise: state.apiExercises.find((item) => item.id === exerciseId),
-    questions: apiData?.questions,
-    attemptId: apiData?.attemptId,
-    submitAnswerToApi: apiData?.attemptId
-      ? (answer) => submitExerciseAnswer(state.studentToken, apiData.attemptId, answer)
-      : undefined,
-    questionIndices,
-    onProgress: ({ questionNumber }) => {
-      state.activeExerciseId = exerciseId;
-      state.currentQuestionNumber = questionNumber;
-    },
-    onBack: () => navigateTo('latihan'),
-    onShowResult: (result) => {
-      state.result = result;
-      state.currentQuestionNumber = result.hasNext
-        ? result.questionNumber + 1
-        : result.questionNumber;
-      if (result.hasNext) {
-        navigateTo('hasil');
-      } else {
-        recordExerciseCompletion(result);
-        navigateTo('latihan-hasil');
-      }
-    },
-  });
-
-
-=======
   const createPracticeSession = (exerciseId, questionIndices, apiData) => {
     if (apiData?.questions?.length) {
       lastPracticeQuestions = apiData.questions;
@@ -506,9 +441,6 @@ function initApp() {
       },
     });
   };
-
-
->>>>>>> branch-lokal
   const renderCurrentRoute = () => {
     if (!mainContainer) return;
     activeInteractivePage?.destroy?.();
@@ -575,12 +507,9 @@ function initApp() {
               return submitArenaSessionAnswer(token, sesi.id, answer);
             },
             onBack: () => {
-<<<<<<< HEAD
-=======
               if (state.preferences.confirmBeforeExit && !window.confirm('Keluar dari sesi ASALink Arena?')) {
                 return;
               }
->>>>>>> branch-lokal
               stopArenaProgressPolling();
               state.arenaSessionId = null;
               state.arenaProgress = null;
@@ -608,30 +537,6 @@ function initApp() {
       const exerciseList = createExerciseListPage({
         progress: state.exerciseProgress,
         exercises: state.apiExercises,
-<<<<<<< HEAD
-        activeExerciseId: state.activeExerciseId,
-        activeQuestionNumber: state.currentQuestionNumber,
-        onStartExercise: async (exerciseId) => {
-          if (quizSession && state.exerciseId === exerciseId) {
-            navigateTo(state.result?.exerciseId === exerciseId
-              ? state.result.hasNext ? 'hasil' : 'latihan-hasil'
-              : 'kerjakan');
-            return;
-          }
-          let apiData = null;
-          if (state.studentToken) {
-            try {
-              const started = await startExercise(state.studentToken, exerciseId);
-              apiData = {
-                attemptId: started.percobaanId,
-                questions: started.soal,
-              };
-            } catch (error) {
-              window.alert(error.message);
-              return;
-            }
-          }
-=======
         isLoading: state.isLoadingExercises,
         error: state.exercisesError,
         activeExerciseId: state.activeExerciseId,
@@ -675,7 +580,6 @@ function initApp() {
             return;
           }
 
->>>>>>> branch-lokal
           state.exerciseId = exerciseId;
           state.activeExerciseId = exerciseId;
           state.currentQuestionNumber = 1;
@@ -788,11 +692,8 @@ function initApp() {
         finishLabel: 'Selesai bermain',
         nextLabel: 'Tunggu soal berikutnya dari guru',
         exerciseTitle: state.arenaResult?.exerciseTitle || 'Sesi Arena',
-<<<<<<< HEAD
-=======
         showLiveTimer: state.preferences.showArenaResultTimer,
         arenaProgress: state.arenaProgress,
->>>>>>> branch-lokal
         onBackToExercises: () => {
           stopArenaProgressPolling();
           state.arenaSessionId = null;
@@ -842,13 +743,9 @@ function initApp() {
         unreadNotifications: getUnreadCount(),
         totalPoints: state.totalPoints,
         rank: state.rank,
-<<<<<<< HEAD
-        studentName: state.studentName,
-=======
         accuracy: state.apiStats?.akurasi ?? null,
         studentName: state.studentName,
         studentClass: state.studentClass,
->>>>>>> branch-lokal
         activeSessions: state.activeSessions,
 
         onOpenNotifications: openNotifications,
@@ -916,10 +813,6 @@ function initApp() {
         },
       });
       mainContainer.appendChild(activeInteractivePage.element);
-<<<<<<< HEAD
-
-=======
->>>>>>> branch-lokal
     } else {
       mainContainer.className = 'app-content';
       if (activeBottomNav) shellEl.appendChild(activeBottomNav.element);
@@ -930,15 +823,11 @@ function initApp() {
       mainContainer.appendChild(placeholder);
     }
 
-<<<<<<< HEAD
-    const navHighlight = state.route === 'leaderboard' ? 'peringkat' : state.route;
-=======
     const navHighlight = state.route === 'leaderboard'
       ? 'peringkat'
       : state.route === 'pengaturan'
       ? 'profil'
       : state.route;
->>>>>>> branch-lokal
     activeBottomNav?.setActive(navHighlight);
     activeBottomNav?.element.classList.toggle('is-exercise-active', state.route === 'latihan');
     activeBottomNav?.element.classList.toggle('is-ranking-active', state.route === 'peringkat' || state.route === 'leaderboard');
@@ -970,8 +859,6 @@ function initApp() {
     shellEl.appendChild(activeBottomNav.element);
     renderCurrentRoute();
 
-<<<<<<< HEAD
-=======
     const refreshHomeAndExercises = async () => {
       try {
         const [refreshedHome] = await Promise.all([
@@ -985,7 +872,6 @@ function initApp() {
       }
     };
 
->>>>>>> branch-lokal
     ensureStudentLogin()
       .then(async (login) => {
         const [home, exercises, ranking] = await Promise.all([
@@ -993,40 +879,6 @@ function initApp() {
           listExercises(login.token),
           getStudentRanking(login.token, 'minggu'),
         ]);
-<<<<<<< HEAD
-        state.apiStudent = home.siswa;
-        state.studentName = home.siswa?.nama || state.studentName;
-        state.activeSessions = home.sesiTersedia || home.sesiBerlangsung || [];
-        state.apiExercises = mapApiExercises(exercises);
-        if (state.apiExercises.length) {
-          state.activeExerciseId = state.apiExercises[0].id;
-        }
-        const myRank = ranking?.siswa?.find((item) => item.saya);
-        if (myRank) state.rank = myRank.peringkat;
-        renderCurrentRoute();
-
-        window.setInterval(async () => {
-          try {
-            const [exercises, refreshedHome] = await Promise.all([
-              listExercises(state.studentToken),
-              getStudentHome(state.studentToken),
-            ]);
-            state.apiExercises = mapApiExercises(exercises);
-            state.activeSessions = refreshedHome.sesiTersedia || refreshedHome.sesiBerlangsung || [];
-            activeHome?.updateAvailableSessions(state.activeSessions);
-            if (state.apiExercises.length && !state.apiExercises.some((item) => item.id === state.activeExerciseId)) {
-              state.activeExerciseId = state.apiExercises[0].id;
-            }
-            if (state.route === 'latihan') renderCurrentRoute();
-          } catch (error) {
-            console.error(error);
-          }
-        }, 30000);
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-=======
         applyStudentOverview({ home, exercises, ranking });
         renderCurrentRoute();
       })
@@ -1057,7 +909,6 @@ function initApp() {
         syncExercisesFromApi();
       }
     });
->>>>>>> branch-lokal
   };
 
   // Tampilkan Splash Screen pertama kali saat aplikasi dibuka
@@ -1088,13 +939,6 @@ function mapApiExercises(exercises) {
   return (exercises || []).map((item) => ({
     id: item.id,
     title: item.judul,
-<<<<<<< HEAD
-    subject: item.mapel,
-    chapter: item.bab || '',
-    level: 'API',
-    levelCode: 'C',
-    questionCount: Number(item.jumlahSoal || 0),
-=======
     subject: item.mapel || 'Umum',
     chapter: item.bab || '',
     targetClass: item.kelasSasaran || '',
@@ -1102,7 +946,6 @@ function mapApiExercises(exercises) {
     levelCode: 'C',
     questionCount: Number(item.jumlahSoal || 0),
     lastScore: item.skorTerakhir ?? null,
->>>>>>> branch-lokal
     leaderboardScores: [],
     questions: [],
   }));

@@ -4,11 +4,8 @@ import { escapeHtml } from '../utils/html.js';
 export function createExerciseListPage({
   progress = {},
   exercises,
-<<<<<<< HEAD
-=======
   isLoading = false,
   error = '',
->>>>>>> branch-lokal
   activeExerciseId,
   activeQuestionNumber = 1,
   onStartExercise,
@@ -20,9 +17,6 @@ export function createExerciseListPage({
   if (!activeExercise) {
     const page = document.createElement('section');
     page.className = 'exercise-list-page page-enter';
-<<<<<<< HEAD
-    page.innerHTML = '<header class="learning-page-header"><div><h1>Latihan</h1><p>Belum ada kuis yang tersedia.</p></div></header>';
-=======
     page.innerHTML = `
       <header class="learning-page-header">
         <div>
@@ -44,20 +38,15 @@ export function createExerciseListPage({
         onRetryLoad?.();
       }
     });
->>>>>>> branch-lokal
     return { element: page };
   }
   const activeProgress = progress[activeExercise.id];
   const questionNumber = activeProgress
     ? activeExercise.questionCount
     : Math.min(activeQuestionNumber, activeExercise.questionCount);
-<<<<<<< HEAD
-  const progressPercent = Math.min(100, (questionNumber / activeExercise.questionCount) * 100);
-=======
   const progressPercent = activeExercise.questionCount > 0
     ? Math.min(100, (questionNumber / activeExercise.questionCount) * 100)
     : 0;
->>>>>>> branch-lokal
   const subjects = [...new Set(EXERCISES.map((exercise) => exercise.subject).filter(Boolean))]
     .sort((left, right) => left.localeCompare(right));
   const page = document.createElement('section');
@@ -127,15 +116,10 @@ export function createExerciseListPage({
         ? 'BIO'
         : exercise.subject === 'Sejarah'
         ? 'SEJ'
-<<<<<<< HEAD
-        : (exercise.chapter || '').replace('Bab ', 'B');
-      const subjectClass = exercise.subject.toLowerCase().replace(/[^a-z0-9_-]/g, '-');
-=======
         : /^Bab\s+/i.test(exercise.chapter || '')
         ? exercise.chapter.replace(/^Bab\s+/i, 'B')
         : (exercise.subject || 'KUIS').slice(0, 3).toUpperCase();
       const subjectClass = (exercise.subject || 'umum').toLowerCase().replace(/[^a-z0-9_-]/g, '-');
->>>>>>> branch-lokal
       return `
         <button type="button" class="exercise-card" data-exercise="${escapeHtml(exercise.id)}">
           <span class="exercise-card-icon exercise-card-icon--${subjectClass}">

@@ -30,13 +30,6 @@ async function request(path, { method = 'GET', body, token } = {}) {
   return payload?.data;
 }
 
-<<<<<<< HEAD
-export async function loginStudent({
-  code = import.meta.env.VITE_STUDENT_CLASS_CODE || 'KLS-7Q2',
-  nis = import.meta.env.VITE_STUDENT_NIS || '20261040',
-} = {}) {
-  const saved = localStorage.getItem('dolan_student_token');
-=======
 const TOKEN_STORAGE_KEY = 'dolan_student_token';
 const CREDENTIALS_STORAGE_KEY = 'dolan_student_credentials';
 
@@ -78,28 +71,18 @@ export async function loginStudent({
   if (forceRefresh) {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
   }
->>>>>>> branch-lokal
   if (saved) {
     try {
       await getStudentHome(saved);
       return { token: saved };
     } catch (error) {
       if (error.status !== 401) throw error;
-<<<<<<< HEAD
-      localStorage.removeItem('dolan_student_token');
-=======
       localStorage.removeItem(TOKEN_STORAGE_KEY);
->>>>>>> branch-lokal
     }
   }
 
   const data = await request('/mobile/masuk', {
     method: 'POST',
-<<<<<<< HEAD
-    body: { kodeKelas: code, nis },
-  });
-  localStorage.setItem('dolan_student_token', data.token);
-=======
     body: { kodeKelas: targetCode, nis: targetNis },
   });
   localStorage.setItem(TOKEN_STORAGE_KEY, data.token);
@@ -140,7 +123,6 @@ export async function switchStudentAccount({ code, nis }) {
     CREDENTIALS_STORAGE_KEY,
     JSON.stringify({ code: targetCode, nis: targetNis })
   );
->>>>>>> branch-lokal
   return data;
 }
 
