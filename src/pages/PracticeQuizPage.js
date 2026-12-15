@@ -1,8 +1,13 @@
 import { getUiIcon } from '../components/Icons.js';
-import { EXERCISES } from '../data/exercises.js';
+import { EXERCISES as STATIC_EXERCISES } from '../data/exercises.js';
 
 export function createPracticeQuizPage({
   exerciseId,
+  exercise,
+  questions: apiQuestions,
+  attemptId,
+  token,
+  submitAnswerToApi,
   questionIndices,
   initialQuestion = 0,
   initialScore = 0,
@@ -10,8 +15,24 @@ export function createPracticeQuizPage({
   onProgress,
   onShowResult,
 } = {}) {
-  const exercise = EXERCISES.find((item) => item.id === exerciseId);
+  exercise = exercise || STATIC_EXERCISES.find((item) => item.id === exerciseId);
   if (!exercise) throw new Error(`Latihan tidak ditemukan: ${exerciseId}`);
+  if (apiQuestions?.length) {
+    exercise = {
+      ...exercise,
+      questions: apiQuestions.map((question) => ({
+        id: question.id,
+        prompt: question.teks,
+        choices: question.opsi?.map((option) => option.teks) || [],
+        options: question.opsi || [],
+        answer: question.tipe === 'isian' ? -1 : 0,
+        type: question.tipe,
+        explanation: '',
+        hint: 'Pilih jawaban yang paling tepat.',
+        level: question.bloom,
+      })),
+    };
+  }
   const originalQuestionIndices = questionIndices || exercise.questions.map((_, index) => index);
   const questions = originalQuestionIndices.map((index) => exercise.questions[index]);
   if (!questions.length || questions.some((question) => !question)) {
@@ -27,7 +48,7 @@ export function createPracticeQuizPage({
         ${getUiIcon('arrowLeft', 'practice-back-icon')}
       </button>
       <div class="practice-quiz-heading">
-        <h1>${exercise.title}</h1>
+        <h1 class="practice-quiz-title"></h1>
         <p class="practice-question-counter"></p>
       </div>
     </header>
@@ -60,6 +81,7 @@ export function createPracticeQuizPage({
     </footer>
   `;
 
+  page.querySelector('.practice-quiz-title').textContent = exercise.title;
   const prompt = page.querySelector('.practice-question');
   const answers = page.querySelector('.practice-answers');
   const feedback = page.querySelector('.practice-feedback');
@@ -97,12 +119,25 @@ export function createPracticeQuizPage({
         ? 'is-incorrect'
         : '';
     });
-    answers.innerHTML = question.choices.map((choice, index) => `
-      <button type="button" class="practice-answer" data-answer="${index}" aria-pressed="false">
-        <strong>${String.fromCharCode(65 + index)}</strong>
-        <span>${choice}</span>
-      </button>
-    `).join('');
+    if (question.type === 'isian') {
+      answers.innerHTML = '<input type="text" class="practice-answer-input" data-isian-input placeholder="Tulis jawaban..." aria-label="Jawaban isian">';
+    } else {
+      answers.replaceChildren();
+      question.choices.forEach((choice, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'practice-answer';
+        button.dataset.answer = String(index);
+        button.setAttribute('aria-pressed', 'false');
+
+        const letter = document.createElement('strong');
+        letter.textContent = String.fromCharCode(65 + index);
+        const label = document.createElement('span');
+        label.textContent = choice;
+        button.append(letter, label);
+        answers.appendChild(button);
+      });
+    }
     page.querySelectorAll('[data-confidence]').forEach((button) => {
       button.classList.remove('is-selected');
       button.setAttribute('aria-pressed', 'false');
@@ -115,18 +150,51 @@ export function createPracticeQuizPage({
     });
   };
 
-  const submitAnswer = () => {
+  const submitAnswer = async () => {
     if (isAnswered) return;
-    if (selectedAnswer === null) {
+    const isianInput = page.querySelector('[data-isian-input]');
+    const isianValue = isianInput?.value.trim() || '';
+    if (selectedAnswer === null && questionIndex >= 0 && questions[questionIndex].type !== 'isian') {
       feedback.textContent = 'Pilih salah satu jawaban terlebih dahulu.';
+      return;
+    }
+    if (questions[questionIndex].type === 'isian' && !isianValue) {
+      feedback.textContent = 'Tulis jawaban terlebih dahulu.';
       return;
     }
 
     const question = questions[questionIndex];
-    const isCorrect = selectedAnswer === question.answer;
+    let isCorrect = selectedAnswer === question.answer;
+    let apiResult = null;
+    if (submitAnswerToApi && attemptId && question.id) {
+      try {
+        const option = question.options?.[selectedAnswer];
+        apiResult = await submitAnswerToApi({
+          soalId: question.id,
+          ...(question.type === 'isian'
+            ? { isian: isianValue }
+            : { opsiId: option?.id }),
+          yakin: confidence === 'Ragu' ? 'ragu' : confidence === 'Cukup yakin' ? 'cukup' : confidence === 'Yakin' ? 'yakin' : null,
+          waktuMs: Math.max(0, Math.round((Date.now() - questionStartedAt))),
+        });
+        isCorrect = apiResult.benar;
+        question.answer = apiResult.kunciHuruf
+          ? question.options.findIndex((option) => option.huruf === apiResult.kunciHuruf)
+          : question.answer;
+        question.correctAnswerText = apiResult.kunciTeks || '';
+        question.explanation = apiResult.pembahasan || question.explanation;
+      } catch (error) {
+        feedback.textContent = error.message;
+        return;
+      }
+    }
     const originalQuestionIndex = originalQuestionIndices[questionIndex];
     const elapsed = Math.max(0, (Date.now() - questionStartedAt) / 1000);
-    const earnedPoints = isCorrect ? Math.max(50, Math.round(150 - elapsed * 5)) : 0;
+    const earnedPoints = isCorrect
+      ? (apiResult?.poin !== undefined && apiResult?.poin !== null
+        ? Number(apiResult.poin)
+        : Math.max(50, Math.round(150 - elapsed * 5)))
+      : 0;
     score += earnedPoints;
     isAnswered = true;
     attemptAnswers[questionIndex] = {
@@ -141,12 +209,19 @@ export function createPracticeQuizPage({
     };
     answers.querySelectorAll('.practice-answer').forEach((button, index) => {
       button.disabled = true;
-      if (index === question.answer) button.classList.add('is-correct');
+      const apiCorrectIndex = apiResult?.kunciHuruf
+        ? question.choices.findIndex((_, choiceIndex) =>
+            question.options?.[choiceIndex]?.huruf === apiResult.kunciHuruf)
+        : question.answer;
+      if (index === apiCorrectIndex) button.classList.add('is-correct');
       if (index === selectedAnswer && !isCorrect) button.classList.add('is-wrong');
     });
+    const correctAnswerText = question.type === 'isian'
+      ? question.correctAnswerText
+      : question.choices[question.answer];
     feedback.textContent = isCorrect
       ? `Benar! Kamu mendapat ${earnedPoints} poin.`
-      : `Belum tepat. Jawaban benar: ${question.choices[question.answer]}.`;
+      : `Belum tepat. Jawaban benar: ${correctAnswerText || '—'}.`;
 
     onShowResult?.({
       isCorrect,
@@ -155,6 +230,7 @@ export function createPracticeQuizPage({
       originalQuestionNumber: originalQuestionIndex + 1,
       totalQuestions: questions.length,
       selectedAnswer,
+      selectedText: question.type === 'isian' ? isianValue : '',
       confidence,
       earnedPoints,
       totalPoints: score,
@@ -217,6 +293,8 @@ export function createPracticeQuizPage({
 
   return {
     element: page,
+    getQuestionCount: () => questions.length,
+    getAnsweredCount: () => attemptAnswers.filter(Boolean).length,
     advanceQuestion() {
       if (questionIndex >= questions.length - 1) return false;
       questionIndex += 1;

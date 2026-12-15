@@ -256,7 +256,6 @@ export function getUiIcon(name, className = 'ui-icon') {
         <rect x="7.5" y="18.5" width="9" height="2.5" rx="1.25" fill="#D97706"/>
       </svg>
     `,
-<<<<<<< HEAD
     trophyOutline: `
       <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/>
@@ -270,14 +269,12 @@ export function getUiIcon(name, className = 'ui-icon') {
         <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7h8m-8 4h8"/>
       </svg>
     `,
-=======
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
+
     star: `
       <svg class="${className}" viewBox="0 0 24 24" fill="none">
         <path d="M12 2.8L14.85 8.58L21.23 9.51L16.61 14L17.7 20.35L12 17.35L6.3 20.35L7.39 14L2.77 9.51L9.15 8.58L12 2.8Z" fill="#F59E0B" stroke="#E58E26" stroke-width="1.2" stroke-linejoin="round"/>
       </svg>
     `,
-<<<<<<< HEAD
     clock: `
       <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="9"/>
@@ -321,8 +318,7 @@ export function getUiIcon(name, className = 'ui-icon') {
         <path d="M14 10 21 3m-4 0h4v4"/>
       </svg>
     `,
-=======
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
+
     bookOpen: `
       <svg class="${className}" viewBox="0 0 24 24" fill="none">
         <path d="M3 5.5C3 4.67 3.67 4 4.5 4H10C11.1 4 12 4.9 12 6V19.5C12 18.67 11.33 18 10.5 18H4.5C3.67 18 3 17.33 3 16.5V5.5Z" fill="#7C5CD6"/>

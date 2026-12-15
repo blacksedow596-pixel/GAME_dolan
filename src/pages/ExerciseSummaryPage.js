@@ -1,5 +1,6 @@
 import { getUiIcon } from '../components/Icons.js';
 import { STUDENT_PROFILE } from '../data/homeData.js';
+import { escapeHtml } from '../utils/html.js';
 
 export function createExerciseSummaryPage({
   exercise,
@@ -23,7 +24,7 @@ export function createExerciseSummaryPage({
   const levels = [
     { label: 'C1–C2', matches: (answer) => ['C1', 'C2'].includes(answer.level) },
     { label: 'C3', matches: (answer) => answer.level === 'C3' },
-    { label: 'C4', matches: (answer) => answer.level === 'C4' },
+    { label: 'C4–C6', matches: (answer) => ['C4', 'C5', 'C6'].includes(answer.level) },
   ];
 
   const page = document.createElement('section');
@@ -42,8 +43,8 @@ export function createExerciseSummaryPage({
 
     <section class="exercise-summary-hero">
       <div class="exercise-summary-copy">
-        <span class="exercise-summary-greeting">Kerja bagus, ${studentName.split(' ')[0]}!</span>
-        <h2>${exercise.title}</h2>
+        <span class="exercise-summary-greeting">Kerja bagus, ${escapeHtml(studentName.split(' ')[0])}!</span>
+        <h2>${escapeHtml(exercise.title)}</h2>
         <p>${correctCount} dari ${totalAnswered} soal benar</p>
         <div class="exercise-summary-points">
           <span>${getUiIcon('clock', 'exercise-summary-small-icon')} ${formattedTime}</span>
@@ -109,10 +110,10 @@ export function createExerciseSummaryPage({
       ${answers.map((answer) => `
         <article class="exercise-summary-explanation">
           <span class="exercise-summary-explanation-number">Soal ${answer.questionNumber} · ${answer.isCorrect ? 'Benar' : 'Perlu dipelajari'}</span>
-          <h3>${answer.question.prompt}</h3>
-          <p>${answer.question.explanation || 'Pembahasan soal ini belum tersedia.'}</p>
-          <small>Jawaban benar: ${answer.question.choices[answer.question.answer]}</small>
-          <small>Jawabanmu: ${answer.selectedAnswer === null ? 'Tidak menjawab' : answer.question.choices[answer.selectedAnswer]}</small>
+          <h3>${escapeHtml(answer.question.prompt)}</h3>
+          <p>${escapeHtml(answer.question.explanation || 'Pembahasan soal ini belum tersedia.')}</p>
+          <small>Jawaban benar: ${escapeHtml(answer.question.correctAnswerText || answer.question.choices[answer.question.answer] || '—')}</small>
+          <small>Jawabanmu: ${escapeHtml(answer.selectedText || (answer.selectedAnswer === null ? 'Tidak menjawab' : answer.question.choices[answer.selectedAnswer]) || '—')}</small>
         </article>
       `).join('')}
     </section>

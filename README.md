@@ -2,7 +2,57 @@
 
 Aplikasi web mobile edukasi untuk siswa SMA kelas 10–12 (*Belajar • Bermain • Berprestasi*).
 
-<<<<<<< HEAD
+## Cara Install & Menjalankan (`npm install` & Expo)
+
+> **Prasyarat:** Pastikan **Node.js** sudah terpasang dan **Backend API DOLAN** sudah berjalan terpisah di port `3000` (`http://localhost:3000/api/health`).
+
+### 1. Clone & Install Dependensi (Frontend Web + Expo)
+Karena proyek ini menjalankan **Vite (web)** dan **Expo (mobile WebView)** sekaligus, install dependensi di folder root **dan** di folder `mobile/`:
+
+```bash
+npm install
+npm install --prefix mobile
+```
+
+### 2. Atur File Environment (`.env.local` & `mobile/.env`)
+- **Di root proyek** — salin `.env.example` menjadi `.env.local`:
+  - Jika hanya tes di browser komputer ini:
+    ```dotenv
+    VITE_API_URL=http://localhost:3000
+    VITE_STUDENT_CLASS_CODE=KLS-7Q2
+    VITE_STUDENT_NIS=20261040
+    ```
+  - Jika tes di **HP fisik via Expo Go**, ganti `localhost` dengan **IP LAN komputer** (cek pakai `ipconfig` di Windows atau `ifconfig` di Mac/Linux), tanpa akhiran `/api`:
+    ```dotenv
+    VITE_API_URL=http://192.168.1.10:3000
+    VITE_STUDENT_CLASS_CODE=KLS-7Q2
+    VITE_STUDENT_NIS=20261040
+    ```
+
+- **Di folder `mobile/`** — salin `mobile/.env.example` menjadi `mobile/.env` dan arahkan ke port frontend `2000`:
+  - **HP fisik (Wi-Fi sama dengan komputer):**
+    ```dotenv
+    EXPO_PUBLIC_WEB_APP_URL=http://192.168.1.10:2000
+    ```
+  - **Android Emulator:** `EXPO_PUBLIC_WEB_APP_URL=http://10.0.2.2:2000`
+  - **iOS Simulator:** `EXPO_PUBLIC_WEB_APP_URL=http://localhost:2000`
+
+### 3. Jalankan Proyek (Vite + Expo)
+```bash
+npm run dev
+```
+Perintah ini menjalankan:
+- **Vite** di `http://localhost:2000/` (untuk preview di browser komputer)
+- **Expo** di terminal yang sama (scan QR Code dengan aplikasi **Expo Go** di HP Android/iOS)
+
+**Catatan agar berjalan normal:**
+- Pastikan backend API sudah berjalan di port `3000` dan port `2000` tidak sedang dipakai aplikasi lain (`strictPort: true`).
+- Jangan gunakan `localhost` di `mobile/.env` maupun `VITE_API_URL` jika membuka aplikasi dari HP fisik, karena `localhost` di HP mengarah ke HP itu sendiri, bukan ke komputer.
+- Jika baru mengubah isi `.env` / `.env.local`, restart `npm run dev` (atau tekan `r` di terminal Expo) agar konfigurasi baru terbaca.
+- Untuk menjalankan **web saja**: `npx vite` | **Expo saja**: `npm --prefix mobile run start` | **Build produksi web**: `npm run build`.
+
+---
+
 ## Alur Latihan Mobile
 
 - Tab **Latihan** menampilkan daftar latihan yang dapat difilter berdasarkan mata pelajaran.
@@ -12,8 +62,6 @@ Aplikasi web mobile edukasi untuk siswa SMA kelas 10–12 (*Belajar • Bermain 
 - Tab **Profil** menampilkan identitas, peringkat, poin, ringkasan aktivitas, dan menu akun siswa.
 - **Arena** tetap menjadi mode terpisah: siswa masuk dengan kode room/nama atau memindai QR, lalu bermain di sesi Arena.
 
-=======
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
 ## Menjalankan Proyek Secara Lokal
 
 1. Pastikan berada di folder proyek:
@@ -28,7 +76,7 @@ Aplikasi web mobile edukasi untuk siswa SMA kelas 10–12 (*Belajar • Bermain 
    ```bash
    npm run dev
    ```
-   Setelah muncul alamat `http://localhost:5173/` (dan alamat Network untuk tes di HP Android), tekan **Ctrl + Klik** pada link tersebut di terminal.
+   Perintah ini menjalankan frontend Vite di port `2000` dan Expo sekaligus. Backend API harus sudah berjalan terpisah di port `3000`. Setelah muncul alamat `http://localhost:2000/` (dan alamat Network untuk tes di HP Android), tekan **Ctrl + Klik** pada link tersebut di terminal.
 
 4. Build produksi:
    ```bash

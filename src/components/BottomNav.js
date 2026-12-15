@@ -3,11 +3,8 @@ import { getUiIcon } from './Icons.js';
 
 /**
  * Komponen Navigasi Bawah Mobile (sticky/fixed).
-<<<<<<< HEAD
  * Menu: Beranda, Latihan, Peringkat, Profil.
-=======
- * Menu: Beranda, Laporan, Pengaturan, Profil.
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
+
  */
 export function createBottomNav({ activeRoute = 'beranda', onNavigate } = {}) {
   const nav = document.createElement('nav');

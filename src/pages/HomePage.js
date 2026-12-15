@@ -1,7 +1,6 @@
 import {
   APP_INFO,
   STUDENT_PROFILE,
-  ACTIVE_GAME_SESSION,
   ACTIVITY_STATS,
   MAIN_MENUS,
 } from '../data/homeData.js';
@@ -19,12 +18,13 @@ import {
  */
 export function createHomePage({
   unreadNotifications = 0,
-<<<<<<< HEAD
   totalPoints = 940,
   rank = 2,
+  accuracy = null,
   studentName = STUDENT_PROFILE.name,
-=======
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
+  studentClass = STUDENT_PROFILE.className,
+  activeSessions = [],
+
   onOpenNotifications,
   onNavigate,
 } = {}) {
@@ -65,22 +65,16 @@ export function createHomePage({
         type="button"
         class="student-card"
         data-route="profil"
-<<<<<<< HEAD
-        aria-label="Buka profil ${studentName}, ${STUDENT_PROFILE.className}"
-=======
-        aria-label="Buka profil ${STUDENT_PROFILE.name}, ${STUDENT_PROFILE.className}"
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
+        aria-label="Buka profil siswa"
+
       >
         <div class="student-avatar-wrap">
           ${StudentAvatarSvg()}
         </div>
         <div class="student-info">
-<<<<<<< HEAD
-          <strong class="student-name">${studentName}</strong>
-=======
-          <strong class="student-name">${STUDENT_PROFILE.name}</strong>
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
-          <span class="student-class">${STUDENT_PROFILE.className}</span>
+          <strong class="student-name"></strong>
+
+          <span class="student-class"></span>
         </div>
         <span class="student-chevron" aria-hidden="true">
           ${getUiIcon('chevronRight', 'chevron-svg')}
@@ -94,14 +88,14 @@ export function createHomePage({
       <div class="hero-session-top">
         <div class="hero-session-info">
           <div class="session-status-pill">
-            <span class="live-dot" aria-hidden="true"></span>
-            <span>${ACTIVE_GAME_SESSION.status}</span>
+            <span class="live-dot" data-live-dot aria-hidden="true"></span>
+            <span data-session-status></span>
           </div>
-          <h1 class="session-title">${ACTIVE_GAME_SESSION.title}</h1>
-          <p class="session-subject">${ACTIVE_GAME_SESSION.subject} - ${ACTIVE_GAME_SESSION.chapter}</p>
+          <h1 class="session-title"></h1>
+          <p class="session-subject"></p>
           <div class="session-room">
             ${getUiIcon('users', 'session-room-icon')}
-            <span>Room: <strong>${ACTIVE_GAME_SESSION.roomCode}</strong></span>
+            <span>Room: <strong data-session-room></strong></span>
           </div>
         </div>
 
@@ -110,12 +104,15 @@ export function createHomePage({
         </div>
       </div>
 
+      <div class="home-session-options" data-session-options hidden></div>
+
       <button
         type="button"
         class="join-session-btn"
-        data-route="${ACTIVE_GAME_SESSION.targetRoute}"
+        data-route="arena"
+        data-room-code=""
       >
-        <span>${ACTIVE_GAME_SESSION.ctaLabel}</span>
+        <span data-session-cta></span>
         ${getUiIcon('chevronRight', 'join-btn-chevron')}
       </button>
     </section>
@@ -129,46 +126,35 @@ export function createHomePage({
           </span>
           <span>Ringkasan Aktivitas</span>
         </h2>
-<<<<<<< HEAD
         <button type="button" class="section-link-btn" data-route="peringkat">
           <span>Lihat Peringkat</span>
-=======
-        <button type="button" class="section-link-btn" data-route="laporan">
-          <span>Lihat Semua</span>
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
+
           ${getUiIcon('chevronRight', 'section-link-chevron')}
         </button>
       </div>
 
       <div class="stats-grid">
         ${ACTIVITY_STATS.map(
-<<<<<<< HEAD
           (stat) => {
             const value = stat.id === 'total-soal'
               ? totalPoints.toLocaleString('id-ID')
               : stat.id === 'peringkat'
               ? `#${rank}`
+              : stat.id === 'akurasi' && accuracy !== null && accuracy !== undefined
+              ? `${accuracy}%`
               : stat.value;
             return `
-=======
-          (stat) => `
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
+
           <article class="stat-card stat-card--${stat.variant}">
             <div class="stat-icon-wrap" aria-hidden="true">
               ${getUiIcon(stat.icon, 'stat-icon-svg')}
             </div>
-<<<<<<< HEAD
             <strong class="stat-value">${value}</strong>
             <span class="stat-label">${stat.label}</span>
           </article>
         `
           }
-=======
-            <strong class="stat-value">${stat.value}</strong>
-            <span class="stat-label">${stat.label}</span>
-          </article>
-        `
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
+
         ).join('')}
       </div>
     </section>
@@ -208,6 +194,54 @@ export function createHomePage({
     </section>
   `;
 
+  page.querySelector('.student-name').textContent = studentName;
+  page.querySelector('.student-class').textContent = studentClass;
+  page.querySelector('.student-card').setAttribute(
+    'aria-label',
+    `Buka profil ${studentName}, ${studentClass}`
+  );
+  const renderAvailableSessions = (sessions = []) => {
+    const [session, ...otherSessions] = sessions;
+    const active = Boolean(session);
+    page.querySelector('[data-live-dot]').hidden = !active;
+    page.querySelector('[data-session-status]').textContent = active
+      ? session.status === 'terjadwal' ? 'Sesi Terjadwal' : 'Sesi Game Berlangsung'
+      : 'Belum ada sesi tersedia';
+    page.querySelector('.session-title').textContent = session?.nama || 'Sesi belum tersedia';
+    page.querySelector('.session-subject').textContent = session?.kuisJudul || 'Sesi akan tampil setelah guru membuat jadwal.';
+    page.querySelector('[data-session-room]').textContent = session?.kodeRoom || '—';
+    page.querySelector('[data-session-cta]').textContent = active
+      ? 'Gabung Sesi'
+      : 'Masukkan Kode Room';
+    page.querySelector('.join-session-btn').dataset.roomCode = session?.kodeRoom || '';
+
+    const sessionOptions = page.querySelector('[data-session-options]');
+    sessionOptions.replaceChildren();
+    sessionOptions.hidden = otherSessions.length === 0;
+    if (otherSessions.length) {
+      const heading = document.createElement('span');
+      heading.className = 'home-session-options-heading';
+      heading.textContent = 'Sesi lain untuk kelasmu';
+      sessionOptions.appendChild(heading);
+    }
+    otherSessions.forEach((availableSession) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'home-session-option';
+      button.dataset.roomCode = availableSession.kodeRoom;
+
+      const title = document.createElement('strong');
+      title.textContent = availableSession.nama;
+      const details = document.createElement('span');
+      details.textContent = `${availableSession.kuisJudul} · Room ${availableSession.kodeRoom} · ${
+        availableSession.status === 'berlangsung' ? 'Berlangsung' : 'Terjadwal'
+      }`;
+      button.append(title, details);
+      sessionOptions.appendChild(button);
+    });
+  };
+  renderAvailableSessions(activeSessions);
+
   page.addEventListener('click', (event) => {
     const notifBtn = event.target.closest('[data-action="open-notifications"]');
     if (notifBtn) {
@@ -215,15 +249,25 @@ export function createHomePage({
       return;
     }
 
+    const sessionOption = event.target.closest('[data-room-code]:not(.join-session-btn)');
+    if (sessionOption) {
+      onNavigate?.('arena', sessionOption.dataset.roomCode);
+      return;
+    }
+
     const routeBtn = event.target.closest('[data-route]');
     if (routeBtn) {
       const targetRoute = routeBtn.getAttribute('data-route');
-      onNavigate?.(targetRoute);
+      onNavigate?.(
+        targetRoute,
+        routeBtn.hasAttribute('data-room-code') ? routeBtn.dataset.roomCode : undefined
+      );
     }
   });
 
   return {
     element: page,
+    updateAvailableSessions: renderAvailableSessions,
     updateNotificationBadge(count) {
       const btn = page.querySelector('[data-action="open-notifications"]');
       if (!btn) return;

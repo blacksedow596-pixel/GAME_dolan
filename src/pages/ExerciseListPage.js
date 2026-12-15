@@ -1,17 +1,54 @@
-import { EXERCISES } from '../data/exercises.js';
+import { EXERCISES as STATIC_EXERCISES } from '../data/exercises.js';
+import { escapeHtml } from '../utils/html.js';
 
 export function createExerciseListPage({
   progress = {},
-  activeExerciseId = EXERCISES[0].id,
+  exercises,
+  isLoading = false,
+  error = '',
+  activeExerciseId,
   activeQuestionNumber = 1,
   onStartExercise,
+  onRetryLoad,
 } = {}) {
+  const EXERCISES = exercises ?? STATIC_EXERCISES;
+  activeExerciseId = activeExerciseId || EXERCISES[0]?.id;
   const activeExercise = EXERCISES.find((item) => item.id === activeExerciseId) || EXERCISES[0];
+  if (!activeExercise) {
+    const page = document.createElement('section');
+    page.className = 'exercise-list-page page-enter';
+    page.innerHTML = `
+      <header class="learning-page-header">
+        <div>
+          <h1>Latihan</h1>
+          <p>${escapeHtml(
+            isLoading
+              ? 'Memuat daftar latihan dari bank soal API...'
+              : error
+              ? error
+              : 'Belum ada kuis yang tersedia di API.'
+          )}</p>
+          ${!isLoading ? '<button type="button" class="exercise-retry-load-btn" data-action="retry-load">Muat Ulang</button>' : ''}
+        </div>
+      </header>
+      <div class="exercise-page-waves" aria-hidden="true">${exerciseWaves()}</div>
+    `;
+    page.addEventListener('click', (event) => {
+      if (event.target.closest('[data-action="retry-load"]')) {
+        onRetryLoad?.();
+      }
+    });
+    return { element: page };
+  }
   const activeProgress = progress[activeExercise.id];
   const questionNumber = activeProgress
     ? activeExercise.questionCount
     : Math.min(activeQuestionNumber, activeExercise.questionCount);
-  const progressPercent = Math.min(100, (questionNumber / activeExercise.questionCount) * 100);
+  const progressPercent = activeExercise.questionCount > 0
+    ? Math.min(100, (questionNumber / activeExercise.questionCount) * 100)
+    : 0;
+  const subjects = [...new Set(EXERCISES.map((exercise) => exercise.subject).filter(Boolean))]
+    .sort((left, right) => left.localeCompare(right));
   const page = document.createElement('section');
   page.className = 'exercise-list-page page-enter';
   page.setAttribute('aria-label', 'Daftar latihan');
@@ -25,16 +62,16 @@ export function createExerciseListPage({
 
     <div class="exercise-category-row" role="group" aria-label="Filter mata pelajaran">
       <button type="button" class="exercise-filter is-active" data-filter="Semua">Semua</button>
-      <button type="button" class="exercise-filter" data-filter="Matematika">Matematika</button>
-      <button type="button" class="exercise-filter" data-filter="Biologi">Biologi</button>
-      <button type="button" class="exercise-filter" data-filter="Sejarah">Sejarah</button>
+      ${subjects.map((subject) => `
+        <button type="button" class="exercise-filter" data-filter="${escapeHtml(subject)}">${escapeHtml(subject)}</button>
+      `).join('')}
     </div>
 
     <section class="exercise-continue-card" aria-label="Lanjutkan latihan terakhir">
       <div class="exercise-continue-top">
         <div>
           <span class="exercise-card-eyebrow">Lanjutkan latihan terakhir</span>
-          <h2>${activeExercise.title} - ${activeExercise.chapter}</h2>
+          <h2>${escapeHtml(activeExercise.title)} - ${escapeHtml(activeExercise.chapter)}</h2>
           <div class="exercise-continue-progress">
             <span><i style="width:${progressPercent}%"></i></span>
             <strong>${questionNumber}/${activeExercise.questionCount}</strong>
@@ -42,7 +79,7 @@ export function createExerciseListPage({
         </div>
         <span class="exercise-continue-icon" aria-hidden="true">${exerciseBooksIllustration()}</span>
       </div>
-      <button type="button" class="exercise-continue-button" data-exercise="${activeExercise.id}">
+      <button type="button" class="exercise-continue-button" data-exercise="${escapeHtml(activeExercise.id)}">
         ${activeProgress ? 'Latihan lagi' : questionNumber > 1 ? 'Lanjutkan' : 'Mulai latihan'}
         <span aria-hidden="true">→</span>
       </button>
@@ -66,23 +103,31 @@ export function createExerciseListPage({
       const inProgress = !completed
         && exercise.id === activeExercise.id
         && activeQuestionNumber > 1;
-      const status = completed ? 'Selesai' : inProgress ? 'Sedang' : 'Baru';
+      const hasLastScore = exercise.lastScore !== null && exercise.lastScore !== undefined;
+      const status = completed ? 'Selesai' : inProgress ? 'Sedang' : hasLastScore ? 'Selesai' : 'Baru';
       const bestScore = completed
-        ? `nilai terbaik ${Math.min(100, Math.round((completed.bestScore / (exercise.questionCount * 150)) * 100))}`
-        : 'C1–C4';
-      const subjectBadge = exercise.subject === 'Biologi'
+        ? `nilai terbaik ${Math.min(100, Math.round((completed.bestScore / Math.max(1, exercise.questionCount * 150)) * 100))}`
+        : hasLastScore
+        ? `skor terakhir ${exercise.lastScore}`
+        : 'Siap dikerjakan';
+      const subjectBadge = exercise.subject === 'Semua Mapel' || exercise.chapter === 'Bank Soal'
+        ? 'ALL'
+        : exercise.subject === 'Biologi'
         ? 'BIO'
         : exercise.subject === 'Sejarah'
         ? 'SEJ'
-        : exercise.chapter.replace('Bab ', 'B');
+        : /^Bab\s+/i.test(exercise.chapter || '')
+        ? exercise.chapter.replace(/^Bab\s+/i, 'B')
+        : (exercise.subject || 'KUIS').slice(0, 3).toUpperCase();
+      const subjectClass = (exercise.subject || 'umum').toLowerCase().replace(/[^a-z0-9_-]/g, '-');
       return `
-        <button type="button" class="exercise-card" data-exercise="${exercise.id}">
-          <span class="exercise-card-icon exercise-card-icon--${exercise.subject.toLowerCase()}">
-            ${subjectBadge}
+        <button type="button" class="exercise-card" data-exercise="${escapeHtml(exercise.id)}">
+          <span class="exercise-card-icon exercise-card-icon--${subjectClass}">
+            ${escapeHtml(subjectBadge)}
           </span>
           <span class="exercise-card-main">
-            <strong class="exercise-card-title">${exercise.title}</strong>
-            <span class="exercise-card-description">${exercise.subject} · ${exercise.questionCount} soal · ${bestScore}</span>
+            <strong class="exercise-card-title">${escapeHtml(exercise.title)}</strong>
+            <span class="exercise-card-description">${escapeHtml(exercise.subject)} · ${exercise.questionCount} soal · ${bestScore}</span>
           </span>
           <span class="exercise-status ${completed ? 'is-complete' : inProgress ? 'is-progress' : ''}">${status}</span>
         </button>

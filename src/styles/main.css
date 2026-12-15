@@ -52,13 +52,11 @@ button:focus-visible {
   box-shadow: 0 18px 50px rgba(32, 59, 96, 0.14);
 }
 
-<<<<<<< HEAD
 .mobile-shell.is-exercise-screen {
   border-radius: 28px;
 }
 
-=======
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
+
 .app-content {
   flex: 1;
   overflow-y: auto;
@@ -610,6 +608,47 @@ button:focus-visible {
   justify-content: flex-end;
 }
 
+.home-session-options {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 7px;
+  max-height: 150px;
+  margin: -4px 0 12px;
+  overflow-y: auto;
+}
+
+.home-session-options[hidden] {
+  display: none;
+}
+
+.home-session-options-heading {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.home-session-option {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 8px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--color-white);
+  text-align: left;
+}
+
+.home-session-option strong {
+  font-size: 0.82rem;
+}
+
+.home-session-option span {
+  color: rgba(220, 233, 250, 0.9);
+  font-size: 0.7rem;
+}
+
 .hero-gamepad-svg {
   width: 100%;
   height: auto;
@@ -931,7 +970,6 @@ button:focus-visible {
   font-weight: 700;
 }
 
-<<<<<<< HEAD
 .bottom-nav.is-exercise-active {
   left: 10px;
   right: 10px;
@@ -963,8 +1001,7 @@ button:focus-visible {
   font-size: 0.7rem;
 }
 
-=======
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
+
 /* =========================================================
    SHEET NOTIFIKASI
    ========================================================= */
@@ -1796,7 +1833,6 @@ button:focus-visible {
 }
 
 /* =========================================================
-<<<<<<< HEAD
    LATIHAN & PERINGKAT
    ========================================================= */
 .learning-app-content {
@@ -2114,8 +2150,20 @@ button:focus-visible {
   display: grid;
   place-items: center;
   border-radius: 16px;
+  color: #203b60;
+  background: #e8f1fc;
   font-size: 0.84rem;
   font-weight: 850;
+}
+
+.exercise-retry-load-btn {
+  margin-top: 12px;
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  color: #fff;
+  background: #2d62bc;
+  font-size: 0.82rem;
+  font-weight: 700;
 }
 
 .exercise-card-icon--matematika {
@@ -2764,8 +2812,7 @@ button:focus-visible {
 }
 
 /* =========================================================
-=======
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
+
    HALAMAN KUIS DOLAN
    ========================================================= */
 .quiz-app-content {
@@ -3892,7 +3939,6 @@ button:focus-visible {
     padding-left: 8px;
   }
 }
-<<<<<<< HEAD
 
 /* =========================================================
    RINGKASAN LATIHAN & PERINGKAT KELAS
@@ -5594,6 +5640,7 @@ button:focus-visible {
 
 .profile-modal-backdrop[hidden],
 .profile-edit-form[hidden],
+.profile-account-form[hidden],
 .profile-message-actions[hidden],
 .profile-form-error[hidden] {
   display: none;
@@ -5619,19 +5666,22 @@ button:focus-visible {
   line-height: 1.45;
 }
 
-.profile-edit-form {
+.profile-edit-form,
+.profile-account-form {
   display: grid;
   gap: 8px;
   margin-top: 16px;
 }
 
-.profile-edit-form label {
+.profile-edit-form label,
+.profile-account-form label {
   color: #35547c;
   font-size: 0.69rem;
   font-weight: 750;
 }
 
-.profile-edit-form input {
+.profile-edit-form input,
+.profile-account-form input {
   min-height: 42px;
   padding: 0 11px;
   border: 1px solid #cfdbeb;
@@ -5728,5 +5778,323 @@ button:focus-visible {
   white-space: nowrap;
   clip-path: inset(50%);
 }
-=======
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
+
+/* ======================================================
+   Timer Sinkron di Halaman Hasil Arena
+   ====================================================== */
+.result-live-timer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid rgba(169, 201, 245, 0.35);
+  border-radius: 14px;
+  color: #e9f2ff;
+  background: rgba(17, 36, 77, 0.72);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.result-live-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #36c99a;
+  box-shadow: 0 0 0 3px rgba(54, 201, 154, 0.25);
+}
+
+.result-live-timer.is-low .result-live-dot {
+  background: #ffc34d;
+  box-shadow: 0 0 0 3px rgba(255, 195, 77, 0.28);
+}
+
+.result-live-timer.is-waiting .result-live-dot,
+.result-live-timer.is-ended .result-live-dot {
+  background: #a9c9f5;
+  box-shadow: none;
+}
+
+.result-live-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.result-live-clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.result-live-timer.is-low .result-live-clock {
+  color: #ffd36e;
+}
+
+/* ======================================================
+   Halaman Pengaturan Akun & Kelas
+   ====================================================== */
+.settings-app-content {
+  background: #f5f8fd;
+  padding-bottom: 24px;
+}
+
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: #f5f8fd;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 20px;
+  color: #fff;
+  background: linear-gradient(145deg, #274f8e 0%, #3d76d4 100%);
+  border-bottom-left-radius: 24px;
+  border-bottom-right-radius: 24px;
+}
+
+.settings-back-btn {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.settings-back-svg {
+  width: 20px;
+  height: 20px;
+}
+
+.settings-header-copy h1 {
+  font-size: 1.24rem;
+  font-weight: 850;
+}
+
+.settings-header-copy p {
+  margin-top: 2px;
+  font-size: 0.74rem;
+  opacity: 0.88;
+}
+
+.settings-content {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+
+.settings-card {
+  padding: 16px;
+  border: 1px solid rgba(214, 224, 240, 0.9);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(32, 59, 96, 0.06);
+}
+
+.settings-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.settings-card-head h2 {
+  color: #183a72;
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.settings-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #466084;
+  background: #edf3fc;
+  font-size: 0.66rem;
+  font-weight: 750;
+}
+
+.settings-pill--blue {
+  color: #1d57b8;
+  background: #dcebff;
+}
+
+.settings-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.settings-meta-grid > div {
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: #f6f9fe;
+}
+
+.settings-meta-grid span {
+  display: block;
+  color: #607898;
+  font-size: 0.64rem;
+  font-weight: 650;
+}
+
+.settings-meta-grid strong {
+  display: block;
+  margin-top: 2px;
+  color: #1a3b70;
+  font-size: 0.78rem;
+  font-weight: 800;
+  word-break: break-word;
+}
+
+.settings-form {
+  display: grid;
+  gap: 8px;
+}
+
+.settings-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.settings-form label {
+  display: block;
+  margin-bottom: 4px;
+  color: #31527d;
+  font-size: 0.7rem;
+  font-weight: 750;
+}
+
+.settings-form input {
+  width: 100%;
+  min-height: 41px;
+  padding: 0 12px;
+  border: 1px solid #cedbef;
+  border-radius: 12px;
+  color: #1b3b6e;
+  background: #f8fbff;
+  font-size: 0.8rem;
+}
+
+.settings-hint {
+  color: #5d7494;
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
+.settings-hint code {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: #eef3fb;
+  color: #203b60;
+}
+
+.settings-status {
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.settings-status[hidden] {
+  display: none;
+}
+
+.settings-status.is-success {
+  color: #126a50;
+  background: #dff6ee;
+}
+
+.settings-status.is-error {
+  color: #b4313c;
+  background: #fdebec;
+}
+
+.settings-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.settings-btn {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 11px;
+  font-size: 0.74rem;
+  font-weight: 750;
+}
+
+.settings-btn--primary {
+  color: #fff;
+  background: #2f64c8;
+}
+
+.settings-btn--ghost {
+  color: #29528b;
+  background: #edf3fc;
+}
+
+.settings-btn--danger {
+  color: #b73842;
+  background: #fdebec;
+}
+
+.settings-toggle-list {
+  display: grid;
+  gap: 10px;
+}
+
+.settings-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eef2f8;
+  cursor: pointer;
+}
+
+.settings-toggle-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.settings-toggle-row span {
+  min-width: 0;
+  flex: 1;
+}
+
+.settings-toggle-row strong {
+  display: block;
+  color: #1c3e75;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.settings-toggle-row small {
+  display: block;
+  margin-top: 2px;
+  color: #647b99;
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.settings-toggle-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  accent-color: #2f64c8;
+}
+

@@ -1,4 +1,5 @@
 import { getUiIcon } from '../components/Icons.js';
+import { escapeHtml } from '../utils/html.js';
 
 export function createGameResultPage({
   isCorrect = false,
@@ -6,25 +7,33 @@ export function createGameResultPage({
   questionNumber = 0,
   totalQuestions = 0,
   selectedAnswer = null,
+  selectedText = '',
   earnedPoints = 0,
   totalPoints = 0,
   hasNext = false,
   timedOut = false,
   rank = '#2',
-<<<<<<< HEAD
   exerciseTitle = 'Latihan',
   primaryLabel = 'Kembali ke Latihan',
   finishLabel = `Lihat leaderboard ${exerciseTitle}`,
+  nextLabel = 'Lanjut ke Soal Berikutnya',
+  showLiveTimer = false,
+  arenaProgress = null,
+  questionSeconds = 45,
+  mulaiMs = 0,
+  serverOffsetMs = 0,
   onBackToExercises,
-=======
-  onBackToHome,
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
+
   onNextQuestion,
   onFinish,
 } = {}) {
   const correctAnswer = question?.answer ?? -1;
-  const correctChoice = question?.choices?.[correctAnswer] ?? '—';
-  const selectedChoice = timedOut
+  const correctChoice = question?.correctAnswerText
+    || question?.choices?.[correctAnswer]
+    || '—';
+  const selectedChoice = selectedText
+    ? selectedText
+    : timedOut
     ? 'Tidak terkirim (waktu habis)'
     : selectedAnswer === null
     ? 'Tidak menjawab'
@@ -92,7 +101,7 @@ export function createGameResultPage({
             </svg>
           </span>
           <span class="result-stat-label">Peringkat</span>
-          <strong>${rank}</strong>
+          <strong>${escapeHtml(rank)}</strong>
         </article>
         <article class="result-stat-card">
           <span class="result-stat-icon result-coins" aria-hidden="true">
@@ -118,33 +127,35 @@ export function createGameResultPage({
         </button>
         <div class="result-explanation-body" id="result-explanation-body">
           <span class="result-question-number">Soal ${questionNumber} dari ${totalQuestions}</span>
-          <p class="result-question">${question?.prompt ?? 'Soal tidak tersedia.'}</p>
-          <p>${question?.explanation ?? 'Pembahasan soal ini belum tersedia.'}</p>
+          <p class="result-question">${escapeHtml(question?.prompt ?? 'Soal tidak tersedia.')}</p>
+          <p>${escapeHtml(question?.explanation ?? 'Pembahasan soal ini belum tersedia.')}</p>
           <div class="result-answer-note">
             <span>✓</span>
-            Jawaban benar: <strong>${correctLetter}. ${correctChoice}</strong>
+            Jawaban benar: <strong>${correctLetter === '—' ? '' : `${correctLetter}. `}${escapeHtml(correctChoice)}</strong>
           </div>
-          <p class="result-selected-answer">Jawabanmu: <strong>${selectedChoice}</strong></p>
+          <p class="result-selected-answer">Jawabanmu: <strong>${escapeHtml(selectedChoice)}</strong></p>
         </div>
       </section>
 
+      ${showLiveTimer ? `
+        <div class="result-live-timer" role="status" aria-live="polite">
+          <span class="result-live-dot" aria-hidden="true"></span>
+          <span class="result-live-label">Menunggu guru</span>
+          <strong class="result-live-clock">--:--</strong>
+        </div>
+      ` : ''}
+
       <div class="result-actions">
         <button type="button" class="result-action-primary" data-action="home">
-<<<<<<< HEAD
-          ${getUiIcon('bookOpen', 'result-action-icon')}<span>${primaryLabel}</span>
-=======
-          ${getUiIcon('home', 'result-action-icon')}<span>Kembali ke Beranda</span>
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
+          ${getUiIcon('bookOpen', 'result-action-icon')}<span>${escapeHtml(primaryLabel)}</span>
+
         </button>
         <button type="button" class="result-action-secondary" data-action="${hasNext ? 'next' : 'finish'}">
           <svg class="result-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M5 12h14m-7-7 7 7-7 7"/>
           </svg>
-<<<<<<< HEAD
-          <span>${hasNext ? 'Lanjut ke Soal Berikutnya' : finishLabel}</span>
-=======
-          <span>${hasNext ? 'Lanjut ke Soal Berikutnya' : 'Kuis Selesai'}</span>
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
+          <span class="result-secondary-label">${hasNext ? escapeHtml(nextLabel) : escapeHtml(finishLabel)}</span>
+
         </button>
       </div>
     </div>
@@ -156,6 +167,8 @@ export function createGameResultPage({
       </svg>
     </div>
   `;
+  page.querySelector('.result-question').textContent =
+    question?.prompt ?? 'Soal tidak tersedia.';
 
   const toggle = page.querySelector('.result-explanation-toggle');
   const body = page.querySelector('.result-explanation-body');
@@ -165,16 +178,89 @@ export function createGameResultPage({
     body.hidden = expanded;
   });
 
+  let liveProgress = arenaProgress;
+  let currentMulaiMs = Number(arenaProgress?.mulaiMs || mulaiMs) || 0;
+  let currentOffsetMs = Number.isFinite(Number(arenaProgress?.serverOffsetMs))
+    ? Number(arenaProgress.serverOffsetMs)
+    : Number(serverOffsetMs) || 0;
+  let liveTimerId = null;
+
+  const liveBanner = page.querySelector('.result-live-timer');
+  const liveLabel = page.querySelector('.result-live-label');
+  const liveClock = page.querySelector('.result-live-clock');
+  const secondaryBtn = page.querySelector('.result-action-secondary');
+  const secondaryLabel = page.querySelector('.result-secondary-label');
+
+  const stopLiveTimer = () => {
+    if (liveTimerId !== null) {
+      window.clearInterval(liveTimerId);
+      liveTimerId = null;
+    }
+  };
+
+  const renderLiveTimer = () => {
+    if (!showLiveTimer || !liveBanner || !liveLabel || !liveClock) return;
+    if (liveProgress?.status === 'selesai') {
+      stopLiveTimer();
+      liveBanner.classList.add('is-ended');
+      liveLabel.textContent = 'Sesi telah selesai';
+      liveClock.textContent = '00:00';
+      if (secondaryBtn && secondaryLabel) {
+        secondaryBtn.dataset.action = 'finish';
+        secondaryLabel.textContent = finishLabel;
+      }
+      return;
+    }
+
+    if (liveProgress?.jawabanDitampilkan) {
+      liveBanner.classList.add('is-waiting');
+      liveLabel.textContent = 'Waktu soal habis · Menunggu soal berikutnya';
+      liveClock.textContent = '00:00';
+      return;
+    }
+
+    let remaining = 0;
+    if (currentMulaiMs > 0) {
+      const deadline = currentMulaiMs + Math.max(1, Number(questionSeconds) || 45) * 1000;
+      remaining = Math.max(0, Math.ceil((deadline - (Date.now() + currentOffsetMs)) / 1000));
+    } else if (Number.isFinite(Number(liveProgress?.sisaDetik))) {
+      remaining = Math.max(0, Math.ceil(Number(liveProgress.sisaDetik)));
+    }
+    const mins = Math.floor(remaining / 60);
+    const secs = remaining % 60;
+    liveClock.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    liveBanner.classList.toggle('is-waiting', remaining === 0);
+    liveBanner.classList.toggle('is-low', remaining > 0 && remaining <= 10);
+    liveLabel.textContent = remaining > 0
+      ? 'Sisa waktu soal saat ini'
+      : 'Waktu soal habis · Menunggu soal berikutnya';
+  };
+
+  if (showLiveTimer) {
+    renderLiveTimer();
+    liveTimerId = window.setInterval(renderLiveTimer, 200);
+  }
+
   page.addEventListener('click', (event) => {
     const action = event.target.closest('[data-action]')?.dataset.action;
-<<<<<<< HEAD
     if (action === 'home') onBackToExercises?.();
-=======
-    if (action === 'home') onBackToHome?.();
->>>>>>> 97e9fbd38f14ba0babbf5e10a57cb6973fe46c80
+
     if (action === 'next') onNextQuestion?.();
     if (action === 'finish') onFinish?.();
   });
 
-  return { element: page };
+  return {
+    element: page,
+    destroy: stopLiveTimer,
+    syncArenaProgress(nextProgress) {
+      liveProgress = nextProgress;
+      if (Number.isFinite(Number(nextProgress?.serverOffsetMs))) {
+        currentOffsetMs = Number(nextProgress.serverOffsetMs);
+      }
+      if (Number(nextProgress?.mulaiMs) > 0) {
+        currentMulaiMs = Number(nextProgress.mulaiMs);
+      }
+      renderLiveTimer();
+    },
+  };
 }

@@ -7,8 +7,10 @@ export function createRankingsPage({
   exercise = null,
   exercisePoints = 0,
   studentName = STUDENT_PROFILE.name,
+  studentClass = STUDENT_PROFILE.className,
   onBackToExercises,
 } = {}) {
+  const displayClass = studentClass.replace(/^Kelas\s+/i, '');
   const page = document.createElement('section');
   page.className = 'rankings-page page-enter';
   page.setAttribute('aria-label', exercise ? `Leaderboard ${exercise.title}` : 'Peringkat siswa');
@@ -22,7 +24,7 @@ export function createRankingsPage({
     {
       name: `${studentName} (Kamu)`,
       initials: studentName.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase(),
-      className: STUDENT_PROFILE.className.replace('Kelas ', ''),
+      className: displayClass,
       points: exercise ? exercisePoints : totalPoints,
       movement: '↑ 1',
       isCurrentUser: true,
@@ -54,7 +56,7 @@ export function createRankingsPage({
         ${getUiIcon('arrowLeft', 'learning-header-icon')}
       </button>
       <h1>Peringkat</h1>
-      <span class="ranking-class-badge">${STUDENT_PROFILE.className.replace('Kelas ', '')}</span>
+      <span class="ranking-class-badge">${displayClass}</span>
     </header>
     <span class="ranking-spark ranking-spark--one" aria-hidden="true">✦</span>
     <span class="ranking-spark ranking-spark--two" aria-hidden="true">✦</span>

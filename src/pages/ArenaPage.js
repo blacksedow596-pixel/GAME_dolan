@@ -1,6 +1,12 @@
 import { DolanLogoSvg, getUiIcon } from '../components/Icons.js';
 
-export function createArenaPage({ onBack, onStartQuiz } = {}) {
+export function createArenaPage({
+  onBack,
+  onJoinRoom,
+  onStartQuiz,
+  initialRoomCode = '',
+  initialPlayerName = '',
+} = {}) {
   const page = document.createElement('section');
   page.className = 'arena-page page-enter';
   page.setAttribute('aria-label', 'Masuk Arena Permainan');
@@ -106,6 +112,8 @@ export function createArenaPage({ onBack, onStartQuiz } = {}) {
   const error = page.querySelector('.arena-error');
   const submitBtn = page.querySelector('.arena-submit-btn');
   const modal = page.querySelector('.arena-camera-modal');
+  roomInput.value = initialRoomCode;
+  nameInput.value = initialPlayerName;
   let stream = null;
   let scanTimer = null;
   let joinTimer = null;
@@ -125,29 +133,43 @@ export function createArenaPage({ onBack, onStartQuiz } = {}) {
     if (error.textContent) showError('');
   });
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const roomCode = roomInput.value.trim();
+    const roomCode = roomInput.value.trim().replace(/\s/g, '');
     const playerName = nameInput.value.trim();
+    roomInput.value = roomCode;
 
-    roomInput.closest('.arena-input-wrap').classList.toggle('is-invalid', !roomCode);
+    const validRoomCode = /^\d{6}$/.test(roomCode);
+    roomInput.closest('.arena-input-wrap').classList.toggle('is-invalid', !validRoomCode);
     nameInput.closest('.arena-input-wrap').classList.toggle('is-invalid', !playerName);
 
-    if (!roomCode && !playerName) {
+    if (!validRoomCode && !playerName) {
       showError('Kode room dan nama panggilan wajib diisi.');
-    } else if (!roomCode) {
-      showError('Kode room belum diisi.');
+    } else if (!validRoomCode) {
+      showError(roomCode ? 'Kode room harus 6 digit angka.' : 'Kode room belum diisi.');
       roomInput.focus();
     } else if (!playerName) {
       showError('Nama panggilan belum diisi.');
       nameInput.focus();
     } else {
-      showError(`Siap bergabung, ${playerName}!`);
-      error.className = 'arena-error is-success';
-      submitBtn.classList.add('is-success');
-      window.setTimeout(() => submitBtn.classList.remove('is-success'), 650);
-      if (joinTimer) window.clearTimeout(joinTimer);
-      joinTimer = window.setTimeout(() => onStartQuiz?.({ playerName }), 450);
+      submitBtn.disabled = true;
+      submitBtn.querySelector('span').textContent = 'Memeriksa kode room...';
+      showError('');
+      try {
+        const joined = await onJoinRoom?.({ roomCode, playerName });
+        if (!joined) throw new Error('Sesi tidak dapat dimuat.');
+        showError(`Berhasil bergabung ke ${joined.sesi.nama}.`);
+        error.className = 'arena-error is-success';
+        if (joinTimer) window.clearTimeout(joinTimer);
+        joinTimer = window.setTimeout(
+          () => onStartQuiz?.({ playerName, ...joined }),
+          450
+        );
+      } catch (joinError) {
+        showError(joinError.message || 'Tidak dapat bergabung ke sesi.');
+        submitBtn.disabled = false;
+        submitBtn.querySelector('span').textContent = 'Masuk Arena';
+      }
     }
   });
 

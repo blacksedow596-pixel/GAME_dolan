@@ -1,20 +1,27 @@
 import { StudentAvatarSvg, getUiIcon } from '../components/Icons.js';
-import { ARENA_QUESTIONS } from '../data/arenaQuestions.js';
 
-const QUESTION_SECONDS = 45;
-export function createArenaQuizPage({ onBack, onShowResult, playerName = 'Raka' } = {}) {
-  const sessionTitle = 'Speed Clash';
-  const questions = ARENA_QUESTIONS;
+const DEFAULT_QUESTION_SECONDS = 45;
+export function createArenaQuizPage({
+  onBack,
+  onShowResult,
+  onSubmitAnswer,
+  playerName = 'Siswa',
+  session,
+  questions = [],
+  initialProgress = null,
+} = {}) {
+  if (!questions.length) throw new Error('Sesi ini belum memiliki soal.');
+  const sessionTitle = session?.nama || 'Sesi Arena';
   const page = document.createElement('section');
   page.className = 'quiz-page arena-quiz-page page-enter';
-  page.setAttribute('aria-label', `Arena ${sessionTitle}`);
+  page.setAttribute('aria-label', 'Arena sesi');
   page.innerHTML = `
     <header class="quiz-header">
       <button type="button" class="quiz-back" data-action="back" aria-label="Keluar dari arena">
         ${getUiIcon('arrowLeft', 'quiz-back-icon')}
       </button>
       <div class="quiz-brand">
-        <strong>${sessionTitle}</strong>
+        <strong class="arena-session-title"></strong>
         <span class="arena-player-label"></span>
       </div>
       <div class="quiz-avatar">${StudentAvatarSvg()}</div>
@@ -25,9 +32,9 @@ export function createArenaQuizPage({ onBack, onShowResult, playerName = 'Raka' 
       <section class="quiz-status">
         <div class="quiz-status-row">
           <span class="quiz-help-icon" aria-hidden="true">?</span>
-          <strong class="quiz-counter">Soal 1 / ${questions.length}</strong>
+          <strong class="quiz-counter"></strong>
           <span class="quiz-clock" aria-hidden="true">${clockIcon()}</span>
-          <strong class="quiz-timer" aria-live="off">00:45</strong>
+          <strong class="quiz-timer" aria-live="off"></strong>
         </div>
         <div class="quiz-progress-track" role="progressbar" aria-label="Progress soal" aria-valuemin="0" aria-valuemax="${questions.length}" aria-valuenow="1">
           <span class="quiz-progress-fill"></span>
@@ -78,7 +85,9 @@ export function createArenaQuizPage({ onBack, onShowResult, playerName = 'Raka' 
     </div>
   `;
 
-  page.querySelector('.arena-player-label').textContent = `${playerName} · Room Speed Clash`;
+  page.querySelector('.arena-session-title').textContent = sessionTitle;
+  page.querySelector('.arena-player-label').textContent =
+    `${playerName} · Room ${session?.kodeRoom || ''}`;
   const prompt = page.querySelector('.quiz-prompt');
   const answers = page.querySelector('.quiz-answers');
   const feedback = page.querySelector('.quiz-feedback');
@@ -88,16 +97,25 @@ export function createArenaQuizPage({ onBack, onShowResult, playerName = 'Raka' 
   const progress = page.querySelector('.quiz-progress-track');
   const progressFill = page.querySelector('.quiz-progress-fill');
   const submitLabel = page.querySelector('.quiz-submit-label');
+  const submitButton = page.querySelector('.quiz-submit-btn');
   const statisticsModal = page.querySelector('.quiz-modal');
-  let questionIndex = 0;
+  let questionIndex = initialProgress?.soalId
+    ? questions.findIndex((question) => question.id === initialProgress.soalId)
+    : -1;
+  let liveProgress = initialProgress;
   let selectedAnswer = null;
+  let typedAnswer = '';
   let score = 0;
   let correctCount = 0;
-  let remainingSeconds = QUESTION_SECONDS;
+  let questionSeconds = DEFAULT_QUESTION_SECONDS;
+  let remainingSeconds = questionSeconds;
   let questionStartedAt = 0;
+  let serverOffsetMs = Number(initialProgress?.serverOffsetMs) || 0;
+  let timerDeadline = 0;
   let answerTimes = [];
   let timerId = null;
   let isAnswered = false;
+  let isSubmitting = false;
 
   const stopTimer = () => {
     if (timerId !== null) window.clearInterval(timerId);
@@ -113,13 +131,34 @@ export function createArenaQuizPage({ onBack, onShowResult, playerName = 'Raka' 
     speedLabel.textContent = averageAnswerTime().toFixed(1);
   };
 
+  const waktuServer = () => Date.now() + serverOffsetMs;
+
+  const getRemainingSecondsFromProgress = () => {
+    if (questionIndex < 0 || liveProgress?.jawabanDitampilkan || liveProgress?.status === 'selesai') {
+      return 0;
+    }
+    if (questionStartedAt > 0) {
+      timerDeadline = questionStartedAt + questionSeconds * 1000;
+      return Math.max(0, Math.ceil((timerDeadline - waktuServer()) / 1000));
+    }
+    const serverRemaining = Number(liveProgress?.sisaDetik);
+    if (Number.isFinite(serverRemaining)) {
+      return Math.max(0, Math.ceil(serverRemaining));
+    }
+    return questionSeconds;
+  };
+
   const updateTimer = () => {
-    timerLabel.textContent = `00:${String(remainingSeconds).padStart(2, '0')}`;
-    timerLabel.classList.toggle('is-low', remainingSeconds <= 10);
+    const minutes = Math.floor(remainingSeconds / 60);
+    const seconds = remainingSeconds % 60;
+    timerLabel.textContent = questionIndex < 0
+      ? '--:--'
+      : `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    timerLabel.classList.toggle('is-low', questionIndex >= 0 && remainingSeconds <= 10);
   };
 
   const revealAnswers = () => {
-    const correctAnswer = questions[questionIndex].answer;
+    const correctAnswer = questions[questionIndex].answer ?? -1;
     answers.querySelectorAll('.quiz-answer').forEach((button, index) => {
       button.disabled = true;
       if (index === correctAnswer) button.classList.add('is-correct');
@@ -129,82 +168,207 @@ export function createArenaQuizPage({ onBack, onShowResult, playerName = 'Raka' 
     });
   };
 
-  const showResults = (earnedPoints, timedOut) => {
+  const startTimer = () => {
     stopTimer();
-    const question = questions[questionIndex];
-    onShowResult?.({
-      isCorrect: !timedOut && selectedAnswer === question.answer,
-      question,
-      questionNumber: questionIndex + 1,
-      totalQuestions: questions.length,
-      selectedAnswer,
-      earnedPoints,
-      totalPoints: score,
-      hasNext: questionIndex < questions.length - 1,
-      exerciseId: 'arena',
-      exerciseTitle: sessionTitle,
-      timedOut,
+    if (questionIndex < 0 || liveProgress?.jawabanDitampilkan || liveProgress?.status === 'selesai') {
+      return;
+    }
+    if (questionStartedAt <= 0) {
+      questionStartedAt = Number(liveProgress?.mulaiMs) || 0;
+    }
+    if (questionStartedAt <= 0 && !Number.isFinite(Number(liveProgress?.sisaDetik))) {
+      return;
+    }
+    if (questionStartedAt <= 0) {
+      const sisaMs = Math.max(0, Number(liveProgress.sisaDetik) * 1000);
+      timerDeadline = waktuServer() + sisaMs;
+    } else {
+      timerDeadline = questionStartedAt + questionSeconds * 1000;
+    }
+
+    const tick = () => {
+      remainingSeconds = Math.max(0, Math.ceil((timerDeadline - waktuServer()) / 1000));
+      updateTimer();
+      if (remainingSeconds === 0) {
+        stopTimer();
+        if (!isAnswered && !isSubmitting) {
+          finishAnswer(true);
+        }
+      }
+    };
+
+    tick();
+    if (remainingSeconds > 0) {
+      timerId = window.setInterval(tick, 200);
+    }
+  };
+
+  const renderAnswers = (question) => {
+    answers.replaceChildren();
+    if (question.type === 'isian') {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'practice-answer-input';
+      input.placeholder = 'Tulis jawaban...';
+      input.setAttribute('aria-label', 'Jawaban isian');
+      answers.appendChild(input);
+      return;
+    }
+
+    question.choices.forEach((choice, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `quiz-answer quiz-answer--${index % 4}`;
+      button.dataset.answer = String(index);
+      button.setAttribute('aria-pressed', 'false');
+
+      const letter = document.createElement('strong');
+      letter.textContent = String.fromCharCode(65 + index);
+      const label = document.createElement('span');
+      label.className = 'quiz-answer-label';
+      label.textContent = choice;
+      const indicator = document.createElement('span');
+      indicator.className = 'quiz-answer-indicator';
+      indicator.setAttribute('aria-hidden', 'true');
+      indicator.textContent = '✓';
+      button.append(letter, label, indicator);
+      answers.appendChild(button);
     });
   };
 
   const renderQuestion = () => {
-    const question = questions[questionIndex];
-    selectedAnswer = null;
-    isAnswered = false;
-    remainingSeconds = QUESTION_SECONDS;
-    questionStartedAt = Date.now();
-    feedback.textContent = '';
-    prompt.textContent = question.prompt;
-    page.querySelector('.quiz-counter').textContent = `Soal ${questionIndex + 1} / ${questions.length}`;
-    progress.setAttribute('aria-valuenow', String(questionIndex + 1));
-    progressFill.style.width = `${((questionIndex + 1) / questions.length) * 100}%`;
-    answers.innerHTML = question.choices.map((choice, index) => `
-      <button type="button" class="quiz-answer quiz-answer--${index}" data-answer="${index}" aria-pressed="false">
-        <strong>${String.fromCharCode(65 + index)}</strong>
-        <span class="quiz-answer-label">${choice}</span>
-        <span class="quiz-answer-indicator" aria-hidden="true">✓</span>
-      </button>
-    `).join('');
-    submitLabel.textContent = 'Kirim Jawaban';
-    updateTimer();
-
     stopTimer();
-    timerId = window.setInterval(() => {
-      remainingSeconds = Math.max(0, QUESTION_SECONDS - Math.floor((Date.now() - questionStartedAt) / 1000));
-      updateTimer();
-      if (remainingSeconds === 0) {
-        finishAnswer(true);
-      }
-    }, 200);
-  };
-
-  const finishAnswer = (timedOut = false) => {
-    if (selectedAnswer === null && !timedOut) {
-      feedback.textContent = 'Pilih salah satu jawaban terlebih dahulu.';
+    if (questionIndex < 0) {
+      selectedAnswer = null;
+      typedAnswer = '';
+      isAnswered = true;
+      isSubmitting = false;
+      prompt.textContent = 'Menunggu guru menampilkan soal...';
+      answers.replaceChildren();
+      feedback.textContent = '';
+      page.querySelector('.quiz-counter').textContent = `Menunggu soal · ${questions.length} soal`;
+      progress.setAttribute('aria-valuenow', '0');
+      progressFill.style.width = '0%';
+      timerLabel.textContent = '--:--';
+      submitLabel.textContent = 'Menunggu soal';
+      submitButton.disabled = true;
       return;
     }
 
     const question = questions[questionIndex];
-    const elapsed = timedOut
-      ? QUESTION_SECONDS
-      : Math.min(QUESTION_SECONDS, (Date.now() - questionStartedAt) / 1000);
-    if (timedOut) answerTimes.push(QUESTION_SECONDS);
-    else answerTimes.push(elapsed);
-    isAnswered = true;
-    stopTimer();
-
-    let earnedPoints = 0;
-    if (!timedOut && selectedAnswer === question.answer) {
-      earnedPoints = Math.max(50, Math.round(150 - elapsed * 12));
-      score += earnedPoints;
-      correctCount += 1;
-      feedback.textContent = `Benar! Kamu mendapat ${earnedPoints} poin.`;
-    } else {
-      feedback.textContent = `Belum tepat. Jawaban benar: ${question.choices[question.answer]}.`;
+    selectedAnswer = null;
+    typedAnswer = '';
+    isAnswered = Boolean(liveProgress?.jawabanDitampilkan || liveProgress?.status === 'selesai');
+    isSubmitting = false;
+    questionSeconds = Math.max(1, Number(question.durationSeconds) || DEFAULT_QUESTION_SECONDS);
+    questionStartedAt = Number(liveProgress?.mulaiMs) || 0;
+    remainingSeconds = getRemainingSecondsFromProgress();
+    feedback.textContent = isAnswered ? 'Waktu soal ini berakhir. Menunggu soal berikutnya dari guru.' : '';
+    prompt.textContent = question.prompt;
+    page.querySelector('.quiz-counter').textContent = `Soal ${questionIndex + 1} / ${questions.length}`;
+    progress.setAttribute('aria-valuenow', String(questionIndex + 1));
+    progressFill.style.width = `${((questionIndex + 1) / questions.length) * 100}%`;
+    renderAnswers(question);
+    submitLabel.textContent = isAnswered ? 'Menunggu soal berikutnya' : 'Kirim Jawaban';
+    submitButton.disabled = isAnswered;
+    if (isAnswered) {
+      answers.querySelectorAll('button, input').forEach((input) => {
+        input.disabled = true;
+      });
     }
+    updateTimer();
+    if (!isAnswered) startTimer();
+  };
+
+  const finishAnswer = async (timedOut = false) => {
+    if (isAnswered || isSubmitting) return;
+    if (questionIndex < 0) return;
+    const question = questions[questionIndex];
+    const input = answers.querySelector('input');
+    typedAnswer = input?.value.trim() || '';
+    if (!timedOut && question.type === 'isian' && !typedAnswer) {
+      feedback.textContent = 'Tulis jawaban terlebih dahulu.';
+      return;
+    }
+    if (!timedOut && question.type !== 'isian' && selectedAnswer === null) {
+      feedback.textContent = 'Pilih salah satu jawaban terlebih dahulu.';
+      return;
+    }
+
+    const elapsedBase = questionStartedAt > 0 ? waktuServer() - questionStartedAt : 0;
+    const elapsedMs = timedOut
+      ? questionSeconds * 1000
+      : Math.max(0, Math.min(questionSeconds * 1000, elapsedBase));
+    stopTimer();
+    isSubmitting = true;
+    submitButton.disabled = true;
+    submitLabel.textContent = 'Mengirim...';
+
+    let result;
+    try {
+      result = await onSubmitAnswer?.({
+        question,
+        selectedAnswer,
+        typedAnswer,
+        timeMs: elapsedMs,
+        timedOut,
+      });
+      if (typeof result?.benar !== 'boolean') {
+        throw new Error('API tidak mengembalikan hasil jawaban yang valid.');
+      }
+    } catch (error) {
+      isSubmitting = false;
+      feedback.textContent = error.message || 'Jawaban tidak dapat dikirim.';
+      if (error.status === 403 || error.status === 409) {
+        isAnswered = true;
+      } else {
+        submitButton.disabled = false;
+        submitLabel.textContent = 'Coba Lagi';
+        startTimer();
+      }
+      return;
+    }
+
+    const correctIndex = result.kunciHuruf
+      ? question.options.findIndex((option) => option.huruf === result.kunciHuruf)
+      : -1;
+    question.answer = correctIndex;
+    question.correctAnswerText = result.kunciTeks || '';
+    question.explanation = result.pembahasan || '';
+    const isCorrect = result.benar;
+    const earnedPoints = Number(result.poin) || 0;
+    const elapsedSeconds = elapsedMs / 1000;
+    answerTimes.push(elapsedSeconds);
+    score += earnedPoints;
+    if (isCorrect) correctCount += 1;
+
+    isSubmitting = false;
+    isAnswered = true;
     revealAnswers();
     updateScoreStats();
-    showResults(earnedPoints, timedOut);
+    feedback.textContent = isCorrect
+      ? `Benar! Kamu mendapat ${earnedPoints} poin.`
+      : timedOut
+      ? `Waktu habis. Jawaban benar: ${result.kunciTeks || '—'}.`
+      : `Belum tepat. Jawaban benar: ${result.kunciTeks || '—'}.`;
+    submitLabel.textContent = 'Jawaban Terkirim';
+    onShowResult?.({
+      isCorrect,
+      question,
+      questionNumber: questionIndex + 1,
+      totalQuestions: questions.length,
+      selectedAnswer,
+      selectedText: question.type === 'isian' ? typedAnswer : '',
+      earnedPoints,
+      totalPoints: score,
+      hasNext: questionIndex < questions.length - 1,
+      exerciseId: session.id,
+      exerciseTitle: sessionTitle,
+      timedOut,
+      questionSeconds,
+      mulaiMs: questionStartedAt,
+      serverOffsetMs,
+    });
   };
 
   const showStatistics = () => {
@@ -257,6 +421,78 @@ export function createArenaQuizPage({ onBack, onShowResult, playerName = 'Raka' 
   return {
     element: page,
     destroy: stopTimer,
+    resumeSync(latestProgress) {
+      if (latestProgress) {
+        this.syncProgress(latestProgress);
+      } else {
+        startTimer();
+      }
+    },
+    syncProgress(nextProgress) {
+      liveProgress = nextProgress;
+      if (Number.isFinite(Number(nextProgress?.serverOffsetMs))) {
+        serverOffsetMs = Number(nextProgress.serverOffsetMs);
+      }
+      if (nextProgress?.status === 'selesai') {
+        stopTimer();
+        remainingSeconds = 0;
+        updateTimer();
+        isAnswered = true;
+        feedback.textContent = 'Sesi telah diselesaikan guru.';
+        answers.querySelectorAll('button, input').forEach((input) => {
+          input.disabled = true;
+        });
+        submitButton.disabled = true;
+        submitLabel.textContent = 'Sesi selesai';
+        return false;
+      }
+      if (!nextProgress?.soalId) {
+        if (questionIndex !== -1) {
+          questionIndex = -1;
+          renderQuestion();
+        }
+        return false;
+      }
+
+      const nextIndex = questions.findIndex((question) => question.id === nextProgress.soalId);
+      if (nextIndex < 0) throw new Error('Soal aktif dari API tidak termasuk dalam sesi ini.');
+      const nextStartedMs = Number(nextProgress.mulaiMs) || 0;
+      const questionChanged = nextIndex !== questionIndex
+        || (questionStartedAt > 0 && nextStartedMs > 0 && nextStartedMs !== questionStartedAt);
+      if (questionChanged) {
+        questionIndex = nextIndex;
+        renderQuestion();
+        updateScoreStats();
+        return true;
+      }
+
+      if (questionStartedAt <= 0 && nextStartedMs > 0) {
+        questionStartedAt = nextStartedMs;
+      }
+
+      if (nextProgress.jawabanDitampilkan) {
+        stopTimer();
+        remainingSeconds = 0;
+        updateTimer();
+        if (!isAnswered) {
+          isAnswered = true;
+          revealAnswers();
+        }
+        feedback.textContent = 'Waktu soal ini berakhir. Menunggu soal berikutnya dari guru.';
+        answers.querySelectorAll('button, input').forEach((input) => {
+          input.disabled = true;
+        });
+        submitButton.disabled = true;
+        submitLabel.textContent = 'Menunggu soal berikutnya';
+      } else {
+        remainingSeconds = getRemainingSecondsFromProgress();
+        updateTimer();
+        if (!timerId && remainingSeconds > 0) {
+          startTimer();
+        }
+      }
+      return false;
+    },
     advanceQuestion() {
       if (questionIndex >= questions.length - 1) return false;
       questionIndex += 1;
